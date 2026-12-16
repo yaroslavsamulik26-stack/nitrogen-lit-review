@@ -194,7 +194,7 @@ def summary(rows):
         fo = [c["vs_other"] for c in fzs if "vs_other" in c]
         fe = "; ".join(x for x in [
             (f"до контролю {fmt(fc)} т/га (n={len(fc)})" if fc else ""),
-            (f"проти інших строків {fmt(fo)} т/га (n={len(fo)})" if fo else "")] if x) or ("лише якісно — див. аркуш «Мерзлоталий ґрунт»" if fz else "")
+            (f"проти інших строків {fmt(fo)} т/га (n={len(fo)})" if fo else "")] if x) or ("чисел немає: прийом згадано, але окремо не виміряно" if fz else "")
         q = "; ".join(sorted({r["quality_effect"] for r in g if r["quality_effect"]}))[:600]
         srcs = sorted({f'{r["authors"].split(",")[0]} {r["pub_year"]}'.strip() for r in g})
         out.append({"Культура": crop, "Зона": zone, "Водний режим": wr,
