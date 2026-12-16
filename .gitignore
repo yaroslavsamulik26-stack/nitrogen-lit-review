@@ -1,4 +1,7 @@
 work/pdf/
 work/txt/
 work/t.pdf
+work/a1/
+work/bak/
+*.bak*
 __pycache__/
