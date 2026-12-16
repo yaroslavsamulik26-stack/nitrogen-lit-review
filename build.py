@@ -205,8 +205,7 @@ def summary(rows):
                     "Мерзлоталий: втрати N, % (−)": fmt(fl) or ("не вимірювали" if fzr else ("н/з" if crop in NOT_WINTER else "немає даних")),
                     "Мерзлоталий: ефект (+), прибавка т/га": fe or ("н/з" if crop in NOT_WINTER else "немає даних"),
                     "Вплив на якість": q,
-                    "К-ть рядків": len(g_all), "з них застарілі (до 2005)": len(g_all) - len(modern), "з них Україна": len(ua),
-                    "з них full_text": sum(r["verification"] == "full_text" for r in g),
+                    "К-ть рядків": len(g_all),
                     "Джерела": "; ".join(srcs)[:800]})
     return out
 
@@ -217,7 +216,8 @@ def sources(rows):
         k = (r["doi"] or r["url"] or r["source_title"]).lower().rstrip("/")
         e = s.setdefault(k, {"Назва": r["source_title"], "Автори": r["authors"], "Рік": r["pub_year"],
                               "Країна": r["country"], "Тип джерела": r["source_type"], "DOI": r["doi"],
-                              "Посилання": r["url"], "Культури": set(), "Верифікація": set()})
+                              "Посилання": r["url"], "Культури": set(), "Верифікація": set(),
+                              "Актуальність": "застаріле (до 2005)" if r.get("old") else "сучасне"})
         e["Культури"].add(r["crop"])
         e["Верифікація"].add(r["verification"])
     out = []
