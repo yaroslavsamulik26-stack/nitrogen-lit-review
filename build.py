@@ -25,7 +25,7 @@ UA = {"crop": "Культура", "zone": "Зона", "country": "Країна",
       "notes": "Примітки", "file": "Агент", "old": "Актуальність"}
 
 LEAD = re.compile(r"^\s*[≈~]?\s*([-−–])?\s*(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?(?=\s*(?:[(;,/]|$|\s))")
-NOPLATEAU = re.compile(r"≥|>=|>|не встанов|не визнач|не досяг|н/д|одна доза|одна сума|найвищ|макс\.|вище не|не нижче|не оцін|не наведен", re.I)
+NOPLATEAU = re.compile(r"на т |на тонну|/т\b|^0\b|^0 |≥|>=|>|не встанов|не визнач|не досяг|н/д|одна доза|одна сума|найвищ|макс\.|вище не|не нижче|не оцін|не наведен", re.I)
 EXCLUDE_AE = re.compile(r"змішан|derived|NPK|з PK|з P і K", re.I)
 
 
@@ -41,6 +41,35 @@ def mid(s, plateau=False):
     if m.group(3):
         return (a + float(m.group(3).replace(",", "."))) / 2
     return -a if m.group(1) in ("-", "−") else a
+
+
+PCT = re.compile(r"([-−]?\d+(?:[.,]\d+)?)\s*(?:(?:[–-]|\.\.\.|…)\s*[-−]?(\d+(?:[.,]\d+)?))?\s*%")
+THA = re.compile(r"([+−-]\s*\d+(?:[.,]\d+)?)\s*(?:(?:[–-]|\.\.\.|…)\s*[+]?(\d+(?:[.,]\d+)?))?\s*т/га")
+
+
+def first_pct(s):
+    """Перший відсоток у тексті (середина діапазону), модуль. None, якщо немає."""
+    m = PCT.search(str(s))
+    if not m:
+        return None
+    a = abs(float(m.group(1).replace(",", ".").replace("−", "-")))
+    return (a + float(m.group(2).replace(",", "."))) / 2 if m.group(2) else a
+
+
+def first_tha(s):
+    """Перша прибавка зі знаком у т/га (середина діапазону)."""
+    m = THA.search(str(s))
+    if not m:
+        return None
+    a = float(m.group(1).replace(" ", "").replace(",", ".").replace("−", "-"))
+    return (a + float(m.group(2).replace(",", ".")) * (1 if a >= 0 else -1)) / 2 if m.group(2) else a
+
+
+def is_frozen(r):
+    t = (r["frozen_loss_pct"] + " " + r["frozen_effect"]).lower()
+    if "аналог: передпосівне" in t:
+        return False
+    return any(v and not v.lower().startswith(("н/з", "н/д")) for v in (r["frozen_loss_pct"], r["frozen_effect"]))
 
 
 def water(w):
@@ -70,6 +99,7 @@ def load():
                 continue
             r = {k: str(d.get(k, "") if d.get(k) is not None else "").strip() for k in KEYS}
             r["file"] = Path(f).stem
+            r["rid"] = f"{Path(f).stem[:2]}#{i}"
             r["old"] = "застаріле" if is_old(r) else ""
             rows.append(r)
     return rows, bad
@@ -79,7 +109,7 @@ def dedup(rows):
     seen, out = set(), []
     for r in rows:
         src = (r["doi"] or r["url"] or r["source_title"]).lower().rstrip("/")
-        k = (src, r["crop"].lower(), r["zone"].lower(), r["water_regime"].lower(), r["n_interval"], r["application_timing"].lower())
+        k = (src, r["crop"].lower(), r["zone"].lower(), r["water_regime"].lower(), r["n_interval"], r["application_timing"].lower(), r["precursor"].lower(), r["experiment_years"])
         if k in seen:
             continue
         seen.add(k)
@@ -100,13 +130,45 @@ def fmt(vals):
     if not vals:
         return ""
     if len(vals) == 1:
-        return f"{vals[0]:.1f}"
-    return f"{statistics.median(vals):.1f} ({min(vals):.1f}–{max(vals):.1f})"
+        return f"{vals[0]:.2f}" if abs(vals[0]) < 2 else f"{vals[0]:.1f}"
+    p = 2 if max(abs(v) for v in vals) < 2 else 1
+    return f"{statistics.median(vals):.{p}f} ({min(vals):.{p}f}–{max(vals):.{p}f})"
 
 
 def is_old(r):
     ys = [int(y) for y in re.findall(r"(?:19|20)\d\d", r["experiment_years"] or r["pub_year"])]
     return bool(ys) and max(ys) < 2005
+
+
+NOT_WINTER = ("кукурудза на зерно", "соняшник", "соя", "пшениця яра", "ячмінь ярий", "овес", "ріпак ярий")
+
+
+FZ = json.load(open(ROOT / "frozen_coded.json", encoding="utf-8")) if (ROOT / "frozen_coded.json").exists() else {}
+
+
+def fz(r):
+    return FZ.get(r.get("rid", ""), {})
+
+
+def frozen_sheet(rows):
+    out = []
+    for r in rows:
+        if not is_frozen(r):
+            continue
+        c = fz(r)
+        out.append({"ID": r["rid"], "Культура": r["crop"], "Зона": r["zone"], "Країна": r["country"], "Ґрунт": r["soil_type"],
+                    "Строк/форма внесення": r["application_timing"],
+                    "Втрати N, % від внесеного (−)": c.get("loss_pct", ""),
+                    "Що виміряно (втрати)": c.get("loss_type", ""),
+                    "Прибавка до контролю, т/га (+)": c.get("vs_control", ""),
+                    "Різниця з іншим строком, т/га": c.get("vs_other", ""),
+                    "З чим порівнювали": c.get("vs_what", ""),
+                    "У зведенні": "так" if c.get("in_summary") else ("ні: " + c.get("note", c.get("loss_type", "лише якісні дані")) if c else "ні: лише якісні дані"),
+                    "Втрати N (текст джерела)": r["frozen_loss_pct"],
+                    "Ефект (текст джерела)": r["frozen_effect"],
+                    "Джерело": f'{r["authors"]} {r["pub_year"]}. {r["source_title"]}', "Посилання": r["url"],
+                    "Верифікація": r["verification"]})
+    return sorted(out, key=lambda d: (d["Культура"].lower(), d["Зона"]))
 
 
 def summary(rows):
@@ -125,8 +187,14 @@ def summary(rows):
         ae_npk = [mid(r["ae_kg_per_kg_n"]) for r in mixed]
         mx = [mid(r["agronomic_max_n"], plateau=True) for r in g]
         eo = [mid(r["eonr"]) for r in g]
-        fl = [mid(r["frozen_loss_pct"]) for r in g if r["frozen_loss_pct"] and r["frozen_loss_pct"] != "н/з"]
-        fe = "; ".join(sorted({r["frozen_effect"] for r in g if r["frozen_effect"] and r["frozen_effect"] != "н/з"}))[:600]
+        fzr = [r for r in g_all if is_frozen(r)]
+        fzs = [fz(r) for r in g_all if fz(r).get("in_summary")]
+        fl = [c["loss_pct"] for c in fzs if "loss_pct" in c]
+        fc = [c["vs_control"] for c in fzs if "vs_control" in c]
+        fo = [c["vs_other"] for c in fzs if "vs_other" in c]
+        fe = "; ".join(x for x in [
+            (f"до контролю {fmt(fc)} т/га (n={len(fc)})" if fc else ""),
+            (f"проти інших строків {fmt(fo)} т/га (n={len(fo)})" if fo else "")] if x) or ("лише якісно — див. аркуш «Мерзлоталий ґрунт»" if fz else "")
         q = "; ".join(sorted({r["quality_effect"] for r in g if r["quality_effect"]}))[:600]
         srcs = sorted({f'{r["authors"].split(",")[0]} {r["pub_year"]}'.strip() for r in g})
         out.append({"Культура": crop, "Зона": zone, "Водний режим": wr,
@@ -134,8 +202,8 @@ def summary(rows):
                     "AE пакета NPK (довідково)": fmt(ae_npk),
                     "Агрономічна стеля N, кг/га — медіана (мін–макс), лише де плато доведене": fmt(mx),
                     "EONR, кг/га": fmt(eo),
-                    "Мерзлоталий: втрати N, % (−)": fmt(fl) if fl else ("н/з" if all(r["frozen_loss_pct"] in ("", "н/з") for r in g) else ""),
-                    "Мерзлоталий: ефект (+)": fe,
+                    "Мерзлоталий: втрати N, % (−)": fmt(fl) or ("не вимірювали" if fzr else ("н/з" if crop in NOT_WINTER else "немає даних")),
+                    "Мерзлоталий: ефект (+), прибавка т/га": fe or ("н/з" if crop in NOT_WINTER else "немає даних"),
                     "Вплив на якість": q,
                     "К-ть рядків": len(g_all), "з них застарілі (до 2005)": len(g_all) - len(modern), "з них Україна": len(ua),
                     "з них full_text": sum(r["verification"] == "full_text" for r in g),
@@ -195,6 +263,9 @@ def main(out="nitrogen_review.xlsx"):
     hdr = [UA[k] for k in KEYS + ["old", "file"]]
     write_sheet(ws2, hdr, [{UA[k]: r[k] for k in KEYS + ["old", "file"]} for r in rows],
                 {UA["description"]: 60, UA["notes"]: 50, UA["source_title"]: 50, UA["url"]: 40})
+    wsf = wb.create_sheet("Мерзлоталий ґрунт")
+    fr = frozen_sheet(rows)
+    write_sheet(wsf, list(fr[0].keys()), fr, {"Втрати N (текст джерела)": 50, "Ефект (текст джерела)": 60, "Джерело": 50, "Строк/форма внесення": 35})
     ws3 = wb.create_sheet("Джерела")
     src = sources(rows)
     write_sheet(ws3, list(src[0].keys()) if src else ["—"], src, {"Назва": 60, "Посилання": 45})
