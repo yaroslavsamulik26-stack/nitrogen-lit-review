@@ -24,16 +24,36 @@ UA = {"crop": "Культура", "zone": "Зона", "country": "Країна",
       "doi": "DOI", "source_type": "Тип джерела", "verification": "Верифікація", "description": "Короткий опис",
       "notes": "Примітки", "file": "Агент", "old": "Актуальність"}
 
-NUM = re.compile(r"\d+(?:[.,]\d+)?")
+LEAD = re.compile(r"^\s*[≈~]?\s*([-−–])?\s*(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?(?=\s*(?:[(;,/]|$|\s))")
+NOPLATEAU = re.compile(r"≥|>=|>|не встанов|не визнач|не досяг|н/д|одна доза|одна сума|найвищ|макс\.|вище не|не нижче|не оцін|не наведен", re.I)
+EXCLUDE_AE = re.compile(r"змішан|derived|NPK|з PK|з P і K", re.I)
 
 
-def nums(s):
-    return [float(x.replace(",", ".")) for x in NUM.findall(str(s))]
+def mid(s, plateau=False):
+    """Провідне число поля (або середина діапазону a–b на початку). Решту тексту ігнорує."""
+    s = str(s).strip().replace("\u2212", "-")
+    if not s or (plateau and NOPLATEAU.search(s)):
+        return None
+    m = LEAD.match(s)
+    if not m:
+        return None
+    a = float(m.group(2).replace(",", "."))
+    if m.group(3):
+        return (a + float(m.group(3).replace(",", "."))) / 2
+    return -a if m.group(1) in ("-", "−") else a
 
 
-def mid(s):
-    v = nums(s)
-    return (min(v) + max(v)) / 2 if v else None
+def water(w):
+    w = w.lower()
+    if w.startswith("зрош"):
+        return "зрошення"
+    if w.startswith("богар"):
+        return "богара"
+    return "н/д"
+
+
+def crop_key(c):
+    return re.sub(r"\s*\(.*?\)", "", c).strip().lower()
 
 
 def load():
@@ -92,23 +112,27 @@ def is_old(r):
 def summary(rows):
     groups = {}
     for r in rows:
-        k = (r["crop"], base_zone(r["zone"]), r["water_regime"] or "н/д")
+        k = (crop_key(r["crop"]), base_zone(r["zone"]), water(r["water_regime"]))
         groups.setdefault(k, []).append(r)
     out = []
     for (crop, zone, wr), g_all in sorted(groups.items()):
         modern = [r for r in g_all if not is_old(r)]
         g = modern or g_all
         ua = [r for r in g if "україн" in r["country"].lower() or r["country"].lower() in ("ukraine", "ua")]
-        ae = [mid(r["ae_kg_per_kg_n"]) for r in g]
-        mx = [mid(r["agronomic_max_n"]) for r in g]
+        pure = [r for r in g if not EXCLUDE_AE.search(r["ae_kg_per_kg_n"] + " " + r["notes"] + " " + r["verification"])]
+        mixed = [r for r in g if r not in pure and "derived" not in r["verification"]]
+        ae = [mid(r["ae_kg_per_kg_n"]) for r in pure]
+        ae_npk = [mid(r["ae_kg_per_kg_n"]) for r in mixed]
+        mx = [mid(r["agronomic_max_n"], plateau=True) for r in g]
         eo = [mid(r["eonr"]) for r in g]
         fl = [mid(r["frozen_loss_pct"]) for r in g if r["frozen_loss_pct"] and r["frozen_loss_pct"] != "н/з"]
         fe = "; ".join(sorted({r["frozen_effect"] for r in g if r["frozen_effect"] and r["frozen_effect"] != "н/з"}))[:600]
         q = "; ".join(sorted({r["quality_effect"] for r in g if r["quality_effect"]}))[:600]
         srcs = sorted({f'{r["authors"].split(",")[0]} {r["pub_year"]}'.strip() for r in g})
         out.append({"Культура": crop, "Зона": zone, "Водний режим": wr,
-                    "Еластичність AE, кг/кг N — медіана (мін–макс)": fmt(ae),
-                    "Агрономічна стеля N, кг/га — медіана (мін–макс)": fmt(mx),
+                    "Еластичність AE за чистим N, кг/кг — медіана (мін–макс)": fmt(ae),
+                    "AE пакета NPK (довідково)": fmt(ae_npk),
+                    "Агрономічна стеля N, кг/га — медіана (мін–макс), лише де плато доведене": fmt(mx),
                     "EONR, кг/га": fmt(eo),
                     "Мерзлоталий: втрати N, % (−)": fmt(fl) if fl else ("н/з" if all(r["frozen_loss_pct"] in ("", "н/з") for r in g) else ""),
                     "Мерзлоталий: ефект (+)": fe,
