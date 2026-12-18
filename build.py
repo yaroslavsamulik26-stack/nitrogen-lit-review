@@ -10,7 +10,9 @@ KEYS = ["crop", "zone", "country", "site", "soil_type", "humus_pct", "soil_n_bac
         "water_regime", "experiment_years", "n_rates_tested", "n_interval", "control_yield_t_ha",
         "yield_gain_t_ha", "ae_kg_per_kg_n", "ae_by_interval", "response_curve", "agronomic_max_n", "eonr",
         "quality_effect", "application_timing", "frozen_loss_pct", "frozen_effect", "source_title", "authors",
-        "pub_year", "url", "doi", "source_type", "verification", "description", "notes"]
+        "pub_year", "url", "doi", "source_type", "verification", "description", "notes",
+        "y0_t_ha", "yN_t_ha", "n_low", "n_high", "ae_value", "ae_basis", "nmax_value", "anomaly_note"]
+NUM = ("y0_t_ha", "yN_t_ha", "n_low", "n_high", "ae_value", "nmax_value")
 UA = {"crop": "Культура", "zone": "Зона", "country": "Країна", "site": "Місце досліду", "soil_type": "Тип ґрунту",
       "humus_pct": "Гумус, %", "soil_n_background": "Фон N у ґрунті", "precursor": "Попередник",
       "water_regime": "Водний режим", "experiment_years": "Роки досліду", "n_rates_tested": "Дози N у досліді",
@@ -22,7 +24,10 @@ UA = {"crop": "Культура", "zone": "Зона", "country": "Країна",
       "frozen_loss_pct": "Мерзлоталий: втрати (−)", "frozen_effect": "Мерзлоталий: ефект (+)",
       "source_title": "Джерело (назва)", "authors": "Автори", "pub_year": "Рік публікації", "url": "Посилання",
       "doi": "DOI", "source_type": "Тип джерела", "verification": "Верифікація", "description": "Короткий опис",
-      "notes": "Примітки", "file": "Агент", "old": "Актуальність"}
+      "notes": "Примітки",
+      "y0_t_ha": "Y0 (нижня доза), т/га", "yN_t_ha": "YN (верхня доза), т/га", "n_low": "N нижня, кг/га",
+      "n_high": "N верхня, кг/га", "ae_value": "AE розрахована, кг/кг", "ae_basis": "Основа AE (N / NPK)",
+      "nmax_value": "Стеля (число), кг/га", "anomaly_note": "Чому значення дивне", "file": "Агент", "old": "Актуальність"}
 
 LEAD = re.compile(r"^\s*[≈~]?\s*([-−–])?\s*(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?(?=\s*(?:[(;,/]|$|\s))")
 NOPLATEAU = re.compile(r"на т |на тонну|/т\b|^0\b|^0 |≥|>=|>|не встанов|не визнач|не досяг|н/д|одна доза|одна сума|найвищ|макс\.|вище не|не нижче|не оцін|не наведен", re.I)
@@ -98,6 +103,7 @@ def load():
                 bad.append(f"{Path(f).name}:{i} {e}")
                 continue
             r = {k: str(d.get(k, "") if d.get(k) is not None else "").strip() for k in KEYS}
+            r["n"] = {k: d.get(k) if isinstance(d.get(k), (int, float)) and not isinstance(d.get(k), bool) else None for k in NUM}
             r["file"] = Path(f).stem
             r["rid"] = f"{Path(f).stem[:2]}#{i}"
             r["old"] = "застаріле" if is_old(r) else ""
@@ -181,11 +187,15 @@ def summary(rows):
         modern = [r for r in g_all if not is_old(r)]
         g = modern or g_all
         ua = [r for r in g if "україн" in r["country"].lower() or r["country"].lower() in ("ukraine", "ua")]
-        pure = [r for r in g if not EXCLUDE_AE.search(r["ae_kg_per_kg_n"] + " " + r["notes"] + " " + r["verification"])]
-        mixed = [r for r in g if r not in pure and "derived" not in r["verification"]]
-        ae = [mid(r["ae_kg_per_kg_n"]) for r in pure]
-        ae_npk = [mid(r["ae_kg_per_kg_n"]) for r in mixed]
-        mx = [mid(r["agronomic_max_n"], plateau=True) for r in g]
+        # після аудиту беремо лише числові поля; текст лишається для читача
+        g_ae = [r for r in g if "не використовувати" not in r["anomaly_note"].lower()]
+        pure = [r for r in g_ae if r["ae_basis"] == "N" and r["n"]["ae_value"] is not None]
+        mixed = [r for r in g_ae if r["ae_basis"] not in ("", "N") and r["n"]["ae_value"] is not None]
+        ae = [r["n"]["ae_value"] for r in pure]
+        ae_npk = [r["n"]["ae_value"] for r in mixed]
+        mx = [r["n"]["nmax_value"] for r in g]
+        odd = [f'{r["authors"].split(",")[0].split(";")[0]} {r["pub_year"]}: AE {r["n"]["ae_value"]:g}. {r["anomaly_note"]}'
+               for r in pure + mixed if r["anomaly_note"]]
         eo = [mid(r["eonr"]) for r in g]
         fzr = [r for r in g_all if is_frozen(r)]
         fzs = [fz(r) for r in g_all if fz(r).get("in_summary")]
@@ -204,6 +214,7 @@ def summary(rows):
                     "EONR, кг/га": fmt(eo),
                     "Мерзлоталий: втрати N, % (−)": fmt(fl) or ("не вимірювали" if fzr else ("н/з" if crop in NOT_WINTER else "немає даних")),
                     "Мерзлоталий: ефект (+), прибавка т/га": fe or ("н/з" if crop in NOT_WINTER else "немає даних"),
+                    "Дивні значення: пояснення": " | ".join(odd)[:900],
                     "Вплив на якість": q,
                     "К-ть рядків": len(g_all),
                     "Джерела": "; ".join(srcs)[:800]})
@@ -258,10 +269,10 @@ def main(out="nitrogen_review.xlsx"):
     ws.title = "Зведення"
     summ = summary(rows)
     write_sheet(ws, list(summ[0].keys()) if summ else ["—"], summ,
-                {"Мерзлоталий: ефект (+)": 50, "Вплив на якість": 50, "Джерела": 50})
+                {"Мерзлоталий: ефект (+)": 50, "Вплив на якість": 50, "Джерела": 50, "Дивні значення: пояснення": 60})
     ws2 = wb.create_sheet("Дослідження")
     hdr = [UA[k] for k in KEYS + ["old", "file"]]
-    write_sheet(ws2, hdr, [{UA[k]: r[k] for k in KEYS + ["old", "file"]} for r in rows],
+    write_sheet(ws2, hdr, [{UA[k]: (r["n"][k] if k in NUM else r[k]) for k in KEYS + ["old", "file"]} for r in rows],
                 {UA["description"]: 60, UA["notes"]: 50, UA["source_title"]: 50, UA["url"]: 40})
     wsf = wb.create_sheet("Мерзлоталий ґрунт")
     fr = frozen_sheet(rows)
