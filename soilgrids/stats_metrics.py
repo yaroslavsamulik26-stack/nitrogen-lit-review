@@ -24,8 +24,8 @@ RAW_PROPS = ["nitrogen", "soc", "clay", "sand", "bdod", "wv0033", "wv1500"]
 UNITS = {"nitrogen": "г/кг", "soc": "г/кг", "clay": "%", "sand": "%", "bdod": "г/см³",
          "wv0033": "об.%", "wv1500": "об.%"}
 NKEY = "N загальний, г/кг"
-AWC_SG = "Доступна волога 0–30 см, мм"
-AWC_SR = "Доступна волога 0–30 см за Saxton–Rawls 2006, мм"
+AWC_SG = "Доступна волога 5–30 см, мм"
+AWC_SR = "Доступна волога 5–30 см за Saxton–Rawls 2006, мм"
 HUMUS = "Гумус (SOC×1,724), %"
 CN = "C:N"
 SAND = "Пісок, %"
@@ -43,28 +43,9 @@ def build():
             f = os.path.join(S.RAW, f"{p}_{d}.tif")
             if not os.path.exists(f):
                 sys.exit(f"немає растра {f}")
-    # та сама побудова grid, що й у soilgrids_oblasts.main()
     layers = {p: {d: S.read(p, d)[0] for d, _ in S.DEPTHS} for p in S.PROPS}
     _, tr = S.read("nitrogen", "0-5cm")
-    thick = dict(S.DEPTHS)
-    tot = sum(thick.values())
-
-    def wmean(p):
-        return sum(layers[p][d] * thick[d] for d in thick) / tot
-    grid = {
-        "N загальний, г/кг": wmean("nitrogen"),
-        "SOC, г/кг": wmean("soc"),
-        "Гумус (SOC×1,724), %": wmean("soc") * 1.724 / 10,
-        "Глина, %": wmean("clay"),
-        "Пісок, %": wmean("sand"),
-        "Щільність, г/см³": wmean("bdod"),
-        "Польова вологоємність (−33 кПа), об.%": wmean("wv0033"),
-        "Вологість в'янення (−1500 кПа), об.%": wmean("wv1500"),
-        "Доступна волога 0–30 см, мм": sum((layers["wv0033"][d] - layers["wv1500"][d]) * thick[d] * 10 / 100 for d in thick),
-        "Запас N загального 0–30 см, т/га": sum(layers["nitrogen"][d] * layers["bdod"][d] * thick[d] * 100 for d in thick) / 1000,
-        "C:N": wmean("soc") / wmean("nitrogen"),
-        "Доступна волога 0–30 см за Saxton–Rawls 2006, мм": sum(S.saxton_awc(layers["sand"][d], layers["clay"][d], layers["soc"][d]) * thick[d] * 10 for d in thick),
-    }
+    grid = S.make_grid(layers, tr)  # та сама побудова, що й у soilgrids_oblasts.main(): шар 5–30 см
     obl = S.oblasts()
     label = np.full((S.H, S.W), "", dtype=object)
     for k, geom in obl.items():
