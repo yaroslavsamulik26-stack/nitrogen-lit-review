@@ -17,8 +17,7 @@ import soilgrids_oblasts as S
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "stats")
-ZONES = ["Полісся", "Лісостеп", "Степ", "Карпати"]
-ZONE_LABEL = {"Карпати (Закарпаття)": "Карпати"}
+ZONES = ["Полісся", "Лісостеп", "Степ", "Карпати і Прикарпаття"]
 ZONE_ORDER = {z: i for i, z in enumerate(ZONES)}
 RAW_PROPS = ["nitrogen", "soc", "clay", "sand", "bdod", "wv0033", "wv1500"]
 UNITS = {"nitrogen": "г/кг", "soc": "г/кг", "clay": "%", "sand": "%", "bdod": "г/см³",
@@ -33,8 +32,7 @@ CLAY = "Глина, %"
 
 
 def zone_of(k):
-    z = S.ZONE.get(k, "?")
-    return ZONE_LABEL.get(z, z)
+    return S.ZONE.get(k, "?")
 
 
 def build():
@@ -95,7 +93,9 @@ def main():
     for k in obl_list:
         sub = df[df["oblast_key"] == k]
         for key in keys:
-            rows.append({"Область": S.UA_NAME.get(k, k), "Зона": zone_of(k), "Показник": key, **stats(sub[key])})
+            rows.append({"Область": S.UA_NAME.get(k, k), "Зона": zone_of(k),
+                         "Міський анклав (не для рейтингів)": "так" if k in ("ua-kc", "ua-sc") else "ні",
+                         "Показник": key, **stats(sub[key])})
     write_csv(pd.DataFrame(rows), "oblast_metrics.csv")
 
     # 3. corr_spearman.csv (вся Україна) і по трьох зонах (повні випадки по всіх показниках)

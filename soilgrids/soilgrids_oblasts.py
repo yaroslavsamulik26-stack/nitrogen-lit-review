@@ -2,8 +2,9 @@
 """SoilGrids 2.0 по областях і природних зонах України, шар 5–30 см.
 
 Дані: ISRIC SoilGrids 2.0 (Poggio et al., 2021, SOIL 7:217–240), WCS maps.isric.org,
-середні прогнози (mean), растр у EPSG:4326 з кроком 0,025° (~2,5 км; оригінал 250 м).
-Межі областей: Highcharts map collection (ua-all.geo.json), перераховані в широту/довготу.
+середні прогнози (mean), растр у EPSG:4326 з кроком 0,025° (оригінал 250 м).
+Крок растру: 0,025° ≈ 2,8 км за широтою × 1,9 км за довготою; запит WCS з SCALESIZE, метод ресемплінгу сервера не задано (ймовірно найближчий сусід), пікселі рівноваги без поправки на площу.
+Межі областей: Highcharts map collection (ua-oblasts-highcharts.geo.json), перераховані в широту/довготу.
 
 Показники і перерахунок одиниць (з одиниць SoilGrids у звичні):
   nitrogen  cg/kg  ÷100 → г/кг загального N
@@ -15,12 +16,13 @@
 Похідні:
   доступна волога, мм у 5–30 см = (wv0033 − wv1500) по шарах × товщина шару (мм) / 100
   доступна волога за Saxton & Rawls (2006) — та сама величина, але з глини, піску й органіки
-    (незалежна перевірка карт wv; див. soilgrids/README.md, чому вони розходяться)
+    (альтернативний розрахунок з тих самих вхідних даних SoilGrids (не незалежна перевірка); див. soilgrids/README.md, чому вони розходяться)
   запас загального N, т/га у 5–30 см = Σ N(г/кг) × bdod(г/см³) × товщина(см) × 100 / 1000
+  запас N рахується для дрібнозему без поправки на кам'янистість (cfvo)
 Основні показники (grid) рахуються лише з шарів 5–15 і 15–30 см, зважених товщиною (10 і 15 см).
 Доступна волога і запас N — для шару 5–30 см (товщина 25 см).
 Шар 0–5 см у основні таблиці не входить: у SoilGrids він має азот і органічний вуглець
-утричі вищі, ніж 5–15 см, навіть у Степу, де майже вся площа — рілля, переорана на 20–30 см,
+у 2,5–4,2 раза для N і 2,1–2,5 раза для SOC (за stats/depth_profile.csv) вищі, ніж 5–15 см, навіть у Степу, де майже вся площа — рілля, переорана на 20–30 см,
 тож для ріллі цей шар ненадійний. Його медіани виведені окремим аркушем (лише для перевірки).
 
 Запуск: python3 soilgrids_oblasts.py  (качає растри в soilgrids/raw/, якщо їх ще нема)
@@ -55,9 +57,9 @@ UA_NAME = {"ua-vo": "Волинська", "ua-rv": "Рівненська", "ua-z
 # переважна природна зона області; межі зон перетинають області, тож це спрощення
 ZONE = {**{k: "Полісся" for k in ("ua-vo", "ua-rv", "ua-zt", "ua-ch")},
         **{k: "Лісостеп" for k in ("ua-kv", "ua-kc", "ua-sm", "ua-lv", "ua-tp", "ua-km", "ua-vi", "ua-ck",
-                                    "ua-pl", "ua-kk", "ua-if", "ua-cv")},
+                                    "ua-pl", "ua-kk")},
         **{k: "Степ" for k in ("ua-my", "ua-mk", "ua-ks", "ua-zp", "ua-dp", "ua-dt", "ua-lh", "ua-kh", "ua-kr", "ua-sc")},
-        "ua-zk": "Карпати (Закарпаття)"}
+        **{k: "Карпати і Прикарпаття" for k in ("ua-if", "ua-cv", "ua-zk")}}
 
 
 def url(prop, depth):
@@ -111,7 +113,7 @@ def oblasts():
 
 def saxton_awc(sand_pct, clay_pct, soc_gkg):
     """Saxton & Rawls 2006 (SSSAJ 70:1569): θ(−33 кПа) − θ(−1500 кПа), м³/м³.
-    Незалежна перевірка: рахує вологу з гранскладу й органіки, а не з карт wv0033/wv1500.
+    Альтернативний розрахунок з тих самих вхідних даних SoilGrids (не незалежна перевірка): рахує вологу з гранскладу й органіки, а не з карт wv0033/wv1500.
     OM обмежено 8 % (межа застосовності рівнянь)."""
     S, C = sand_pct / 100, clay_pct / 100
     OM = np.minimum(soc_gkg * 1.724 / 10, 8.0)
@@ -131,8 +133,10 @@ def make_grid(layers, tr=None):
         return sum(layers[p][d] * thick[d] for d in thick) / tot
     return {
         "N загальний, г/кг": wmean("nitrogen"),
+        "N загальний 15–30 см, г/кг": layers["nitrogen"]["15-30cm"],
         "SOC, г/кг": wmean("soc"),
         "Гумус (SOC×1,724), %": wmean("soc") * 1.724 / 10,
+        "Гумус 15–30 см, %": layers["soc"]["15-30cm"] * 1.724 / 10,
         "Глина, %": wmean("clay"),
         "Пісок, %": wmean("sand"),
         "Щільність, г/см³": wmean("bdod"),
@@ -158,7 +162,9 @@ def main():
     for k, geom in obl.items():
         m = ~geometry_mask([mapping(geom)], out_shape=(H, W), transform=tr, all_touched=False)
         valid = m & ~np.isnan(grid["N загальний, г/кг"])
-        row = {"Область": UA_NAME.get(k, k), "Зона (переважна)": ZONE.get(k, "?"), "Пікселів з даними": int(valid.sum()),
+        row = {"Область": UA_NAME.get(k, k), "Зона (переважна)": ZONE.get(k, "?"),
+               "Міський анклав (не для рейтингів)": "так" if k in ("ua-kc", "ua-sc") else "ні",
+               "Пікселів з даними": int(valid.sum()),
                "Частка площі без даних, %": round(100 * (1 - valid.sum() / max(m.sum(), 1)), 1)}
         for name, g in grid.items():
             v = g[valid]
@@ -180,7 +186,7 @@ def main():
             row[name] = round(float(np.median(v)), 2)
             row[name + " (P10–P90)"] = f"{np.percentile(v, 10):.2f}–{np.percentile(v, 90):.2f}"
         zones.append(row)
-    order = {"Полісся": 0, "Лісостеп": 1, "Степ": 2}
+    order = {"Полісся": 0, "Лісостеп": 1, "Степ": 2, "Карпати і Прикарпаття": 3}
     rows.sort(key=lambda r: (order.get(r["Зона (переважна)"], 9), r["Область"]))
     zones.sort(key=lambda r: order.get(r["Зона"], 9))
     top_zone = []
@@ -214,8 +220,8 @@ def write(rows, zones, top_sheet):
         for i, h in enumerate(hdr, 1):
             ws.column_dimensions[get_column_letter(i)].width = 16 if i > 1 else 22
         ws.freeze_panes = "B2"
-    t = wb.create_sheet("Шар 0–5 см (ненадійно для ріллі)")
-    t.append(["Шар 0–5 см ненадійний для ріллі: у SoilGrids він має азот і органічний вуглець утричі вищі, ніж 5–15 см, навіть у Степу, де рілля переорана на 20–30 см. Не використовувати для висновків."])
+    t = wb.create_sheet("Шар 0–5 см (ненадійний)")
+    t.append(["Шар 0–5 см ненадійний для ріллі: у SoilGrids він має азот і органічний вуглець у 2,5–4,2 раза для N і 2,1–2,5 раза для SOC (за stats/depth_profile.csv) вищі, ніж 5–15 см, навіть у Степу, де рілля переорана на 20–30 см. Не використовувати для висновків."])
     t["A1"].font = Font(bold=True, color="9C0006")
     th = ["Тип", "Назва", "Пікселів", "N загальний 0–5 см, г/кг (медіана)", "SOC 0–5 см, г/кг (медіана)", "Гумус 0–5 см, % (медіана)"]
     t.append(th)
@@ -240,24 +246,37 @@ def plot(grid, obl):
     import matplotlib.pyplot as plt
     os.makedirs(os.path.join(HERE, "png"), exist_ok=True)
     ext = (BBOX[0], BBOX[2], BBOX[1], BBOX[3])
-    for name, cmap, fn in (("N загальний, г/кг", "Greens", "n_total"), ("Доступна волога 5–30 см, мм", "Blues", "awc"),
-                           ("Гумус (SOC×1,724), %", "YlOrBr", "humus"), ("Глина, %", "Purples", "clay")):
+    _, tr = read("nitrogen", "0-5cm")
+    inside = ~geometry_mask([mapping(g) for g in obl.values()], out_shape=(H, W), transform=tr)
+    AWC_WV = "Доступна волога 5–30 см, мм"
+    AWC_SR = "Доступна волога 5–30 см за Saxton–Rawls 2006, мм"
+    # спільна шкала для двох карт вологи: 2–98 перцентиль, обчислений по обох разом
+    both = np.concatenate([np.where(inside, grid[k], np.nan).ravel() for k in (AWC_WV, AWC_SR)])
+    awc_lo, awc_hi = np.nanpercentile(both, [2, 98])
+    jobs = [("N загальний, г/кг", "Greens", "n_total", "SoilGrids 2.0: N загальний, г/кг (шар 5–30 см)", None, None),
+            (AWC_WV, "Blues", "awc_wv", "SoilGrids 2.0: доступна волога, карти wv (шар 5–30 см), мм", awc_lo, awc_hi),
+            (AWC_SR, "Blues", "awc_saxton", "Доступна волога, Saxton–Rawls (шар 5–30 см), мм", awc_lo, awc_hi),
+            ("Гумус (SOC×1,724), %", "YlOrBr", "humus", "SoilGrids 2.0: гумус (шар 5–30 см), %", None, None),
+            ("Глина, %", "Purples", "clay", "SoilGrids 2.0: глина (шар 5–30 см), %", None, None)]
+    for name, cmap, fn, title, vlo, vhi in jobs:
         fig, ax = plt.subplots(figsize=(8, 4.6), dpi=150)
-        _, tr = read("nitrogen", "0-5cm")
-        inside = ~geometry_mask([mapping(g) for g in obl.values()], out_shape=(H, W), transform=tr)
         a = np.where(inside, grid[name], np.nan)
-        lo, hi = np.nanpercentile(a, [2, 98])
-        im = ax.imshow(a, extent=ext, cmap=cmap, origin="upper", aspect=1.45, vmin=lo, vmax=hi)
+        if vlo is None:
+            vlo, vhi = np.nanpercentile(a, [2, 98])
+        im = ax.imshow(a, extent=ext, cmap=cmap, origin="upper", aspect=1.45, vmin=vlo, vmax=vhi)
         for g in obl.values():
             for poly in getattr(g, "geoms", [g]):
                 x, y = poly.exterior.xy
                 ax.plot(x, y, color="#4d4d4d", lw=0.5)
         ax.set_xlim(BBOX[0], BBOX[2]); ax.set_ylim(BBOX[1], BBOX[3])
         ax.set_axis_off()
-        ax.set_title(f"SoilGrids 2.0: {name} (шар 5–30 см)", loc="left", fontsize=10)
+        ax.set_title(title, loc="left", fontsize=10)
         cb = fig.colorbar(im, ax=ax, shrink=0.7)
         cb.ax.tick_params(labelsize=7)
-        fig.text(0.01, 0.02, "Білі ділянки: міста й водойми (маска SoilGrids). Крок растру ~2,5 км. Шкала обрізана по 2–98 перцентилю.", fontsize=7, color="#6b6b6b")
+        note = "Білі ділянки: міста й водойми (маска SoilGrids). Крок растру 0,025° ≈ 2,8 × 1,9 км. "
+        note += ("Шкала спільна для обох карт вологи, обрізана по 2–98 перцентилю обох." if vlo is not None
+                 else "Шкала обрізана по 2–98 перцентилю.")
+        fig.text(0.01, 0.02, note, fontsize=7, color="#6b6b6b")
         fig.tight_layout()
         fig.savefig(os.path.join(HERE, "png", f"{fn}.png"))
         plt.close(fig)
