@@ -5,3 +5,4 @@ __pycache__/
 work/bak/
 *.bak*
 work/a1/
+soilgrids/raw/worldcover_cache/

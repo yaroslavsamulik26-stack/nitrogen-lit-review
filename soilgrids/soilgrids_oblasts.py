@@ -26,9 +26,11 @@
 тож для ріллі цей шар ненадійний. Його медіани виведені окремим аркушем (лише для перевірки).
 
 Запуск: python3 soilgrids_oblasts.py  (качає растри в soilgrids/raw/, якщо їх ще нема)
+Маска ріллі: ESA WorldCover 2021 v200 (клас 40), частки на сітці SoilGrids — worldcover_mask.py → raw/worldcover_fractions.npz.
 Вихід: soilgrids/soilgrids_ukraine.xlsx, soilgrids/png/*.png
 """
 import json, os, subprocess, sys
+import worldcover_mask as WC
 import numpy as np
 import rasterio
 from rasterio.features import geometry_mask
@@ -158,14 +160,19 @@ def main():
            "SOC, г/кг": layers["soc"]["0-5cm"],
            "Гумус (SOC×1,724), %": layers["soc"]["0-5cm"] * 1.724 / 10}
     obl = oblasts()
+    wc = WC.load()  # частки класів ESA WorldCover на сітці SoilGrids
+    crop = wc["crop"]
     rows, zone_px, top_rows = [], {}, []
+    oblast_px = {}
     for k, geom in obl.items():
         m = ~geometry_mask([mapping(geom)], out_shape=(H, W), transform=tr, all_touched=False)
         valid = m & ~np.isnan(grid["N загальний, г/кг"])
         row = {"Область": UA_NAME.get(k, k), "Зона (переважна)": ZONE.get(k, "?"),
                "Міський анклав (не для рейтингів)": "так" if k in ("ua-kc", "ua-sc") else "ні",
                "Пікселів з даними": int(valid.sum()),
-               "Частка площі без даних, %": round(100 * (1 - valid.sum() / max(m.sum(), 1)), 1)}
+               "Частка площі без даних, %": round(100 * (1 - valid.sum() / max(m.sum(), 1)), 1),
+               "Частка ріллі (WorldCover клас 40), % площі": round(100 * float(np.mean(crop[valid])), 1) if valid.any() else None}
+        oblast_px[k] = valid
         for name, g in grid.items():
             v = g[valid]
             row[name] = round(float(np.nanmedian(v)), 2) if v.size else None
@@ -199,13 +206,40 @@ def main():
         top_zone.append(r)
     top_zone.sort(key=lambda r: order.get(r["Назва"], 9))
     top_sheet = top_zone + [r for _, r in sorted(top_rows, key=lambda t: (order.get(t[0], 9), t[1]["Назва"]))]
-    write(rows, zones, top_sheet)
-    plot(grid, obl)
+    crop_sheets = cropland_sheets(grid, top, crop, obl, oblast_px, zone_px)
+    write(rows, zones, top_sheet, crop_sheets)
+    plot(grid, obl, crop)
     for z in zones:
         print(z["Зона"], z["N загальний, г/кг"], z["Гумус (SOC×1,724), %"], z["Доступна волога 5–30 см, мм"], z["Глина, %"])
 
 
-def write(rows, zones, top_sheet):
+CROP_THR = 0.5
+
+
+def cropland_sheets(grid, top, crop, obl, oblast_px, zone_px, thr=CROP_THR):
+    """Медіани по областях і зонах лише для комірок з часткою ріллі > thr (WorldCover клас 40)."""
+    order = {"Полісся": 0, "Лісостеп": 1, "Степ": 2, "Карпати і Прикарпаття": 3}
+    out = {}
+    for tag, metrics in (("main", grid), ("top", top)):
+        data = []
+        units = [("Зона", z, m) for z, m in zone_px.items()] + [("Область", UA_NAME.get(k, k), m) for k, m in oblast_px.items()]
+        for typ, name, m in units:
+            kept = m & (crop > thr)
+            r = {"Тип": typ, "Назва": name,
+                 "Зона": name if typ == "Зона" else ZONE.get([k for k in UA_NAME if UA_NAME[k] == name][0], "?"),
+                 "Комірок з даними": int(m.sum()), "Комірок ріллі (>%d%%)" % round(100 * thr): int(kept.sum()),
+                 "Частка комірок ріллі, %": round(100 * kept.sum() / max(m.sum(), 1), 1)}
+            for key, g in metrics.items():
+                v = g[kept]
+                v = v[np.isfinite(v)]
+                r[key + " (медіана, лише рілля)"] = round(float(np.median(v)), 2) if v.size >= 5 else None
+            data.append(r)
+        data.sort(key=lambda r: (r["Тип"] != "Зона", order.get(r["Зона"], 9), r["Назва"]))
+        out[tag] = data
+    return out
+
+
+def write(rows, zones, top_sheet, crop_sheets=None):
     wb = Workbook()
     for title, data in (("Області", rows), ("Зони", zones)):
         ws = wb.active if title == "Області" else wb.create_sheet(title)
@@ -233,6 +267,24 @@ def write(rows, zones, top_sheet):
     for i, w in enumerate([10, 24, 12, 26, 24, 22], 1):
         t.column_dimensions[get_column_letter(i)].width = w
     t.freeze_panes = "A3"
+    for tag, title, note in (("main", "Лише рілля (>50% ріллі)", "Шар 5–30 см; лише комірки 0,025°, де частка ріллі (ESA WorldCover 2021, клас 40) > 50%."),
+                             ("top", "Рілля, шар 0–5 см (>50%)", "Шар 0–5 см (ненадійний, лише для порівняння); лише комірки з часткою ріллі > 50%.")):
+        if not crop_sheets:
+            break
+        data = crop_sheets[tag]
+        ws = wb.create_sheet(title)
+        ws.append([note])
+        ws["A1"].font = Font(bold=True)
+        hdr = list(data[0].keys())
+        ws.append(hdr)
+        for c in ws[2]:
+            c.font = Font(bold=True); c.fill = PatternFill("solid", fgColor="DDE7D0")
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+        for r in data:
+            ws.append([r[h] for h in hdr])
+        for i, h in enumerate(hdr, 1):
+            ws.column_dimensions[get_column_letter(i)].width = 22 if i == 2 else 16
+        ws.freeze_panes = "C3"
     m = wb.create_sheet("Методика")
     for line in (__doc__ or "").splitlines():
         m.append([line])
@@ -240,7 +292,7 @@ def write(rows, zones, top_sheet):
     wb.save(os.path.join(HERE, "soilgrids_ukraine.xlsx"))
 
 
-def plot(grid, obl):
+def plot(grid, obl, crop=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -280,6 +332,30 @@ def plot(grid, obl):
         fig.tight_layout()
         fig.savefig(os.path.join(HERE, "png", f"{fn}.png"))
         plt.close(fig)
+    if crop is not None:
+        for fn, arr, cmap, title, vlo, vhi, note in (
+                ("cropland_share", np.where(inside, crop, np.nan), "YlGn", "Частка ріллі в комірці 0,025° (ESA WorldCover 2021, клас 40)", 0, 1,
+                 "Частка пікселів 10 м класу «Cropland» у комірці."),
+                ("n_total_cropland", np.where(inside & (crop > CROP_THR), grid["N загальний, г/кг"], np.nan), "Greens",
+                 "N загальний, г/кг (шар 5–30 см), лише комірки з часткою ріллі > 50%", None, None,
+                 "Білі комірки: рілля ≤ 50% або немає даних. Шкала по 2–98 перцентилю.")):
+            fig, ax = plt.subplots(figsize=(8, 4.6), dpi=150)
+            if vlo is None:
+                vlo, vhi = np.nanpercentile(arr, [2, 98])
+            im = ax.imshow(arr, extent=ext, cmap=cmap, origin="upper", aspect=1.45, vmin=vlo, vmax=vhi)
+            for g in obl.values():
+                for poly in getattr(g, "geoms", [g]):
+                    x, y = poly.exterior.xy
+                    ax.plot(x, y, color="#4d4d4d", lw=0.5)
+            ax.set_xlim(BBOX[0], BBOX[2]); ax.set_ylim(BBOX[1], BBOX[3])
+            ax.set_axis_off()
+            ax.set_title(title, loc="left", fontsize=10)
+            cb = fig.colorbar(im, ax=ax, shrink=0.7)
+            cb.ax.tick_params(labelsize=7)
+            fig.text(0.01, 0.02, note + " Крок растру 0,025° ≈ 2,8 × 1,9 км.", fontsize=7, color="#6b6b6b")
+            fig.tight_layout()
+            fig.savefig(os.path.join(HERE, "png", f"{fn}.png"))
+            plt.close(fig)
 
 
 if __name__ == "__main__":
