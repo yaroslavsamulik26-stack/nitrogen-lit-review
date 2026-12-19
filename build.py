@@ -177,11 +177,40 @@ def frozen_sheet(rows):
     return sorted(out, key=lambda d: (d["Культура"].lower(), d["Зона"]))
 
 
+TARGET = ("пшениця озима", "пшениця яра", "кукурудза на зерно", "ячмінь ярий", "ячмінь озимий", "овес",
+          "жито озиме", "соняшник", "ріпак озимий", "ріпак ярий", "соя")
+
+
+def curves():
+    """Зведені криві з curves/nitrogen_curves.xlsx: ключ (культура, зона, вода)."""
+    f = ROOT / "curves" / "nitrogen_curves.xlsx"
+    if not f.exists():
+        return {}
+    from openpyxl import load_workbook
+    ws = load_workbook(f, read_only=True)["Зведені криві"]
+    it = ws.iter_rows(values_only=True)
+    h = next(it)
+    out = {}
+    for row in it:
+        d = dict(zip(h, row))
+        b1, b2, nm, top = d["b1"], d["b2"], d["Nmax, кг/га"], d["Максимальна випробувана доза"]
+        n_star = nm or top
+        out[(d["Культура"], d["Зона"], d["Вода"])] = {
+            "ae": round(1000 * (b1 - b2 * n_star), 1), "n_star": n_star, "nmax": nm,
+            "n": f'{d["Дослідів"]} / {d["Джерел"]}'}
+    return out
+
+
 def summary(rows):
     groups = {}
     for r in rows:
         k = (crop_key(r["crop"]), base_zone(r["zone"]), water(r["water_regime"]))
+        # групи без зони чи водного режиму або без конкретної культури лишаються лише на аркушах
+        # «Дослідження» і «Мерзлоталий ґрунт»: у зведенні вони виглядали як пропуски
+        if k[0] not in TARGET or k[1] == "н/д" or k[2] == "н/д":
+            continue
         groups.setdefault(k, []).append(r)
+    cv = curves()
     out = []
     for (crop, zone, wr), g_all in sorted(groups.items()):
         modern = [r for r in g_all if not is_old(r)]
@@ -214,6 +243,10 @@ def summary(rows):
                     "EONR, кг/га": fmt(eo),
                     "Мерзлоталий: втрати N, % (−)": fmt(fl) or ("не вимірювали" if fzr else ("н/з" if crop in NOT_WINTER else "немає даних")),
                     "Мерзлоталий: ефект (+), прибавка т/га": fe or ("н/з" if crop in NOT_WINTER else "немає даних"),
+                    "Крива доза→врожай: AE від 0 до Nmax (або до найбільшої дози), кг/кг": (
+                        f'{cv[(crop, zone, wr)]["ae"]} (0→{cv[(crop, zone, wr)]["n_star"]:g})' if (crop, zone, wr) in cv else ""),
+                    "Крива доза→врожай: Nmax, кг/га": (cv[(crop, zone, wr)]["nmax"] or "не досягнуто в межах доз") if (crop, zone, wr) in cv else "",
+                    "Крива: дослідів / джерел": cv[(crop, zone, wr)]["n"] if (crop, zone, wr) in cv else "",
                     "Дивні значення: пояснення": " | ".join(odd)[:900],
                     "Вплив на якість": q,
                     "К-ть рядків": len(g_all),
