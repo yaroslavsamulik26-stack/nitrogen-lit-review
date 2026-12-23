@@ -1,0 +1,85 @@
+part	id	item	value	source	status	detail
+1a	R2	Волинська humus (2016-2020 (XI тур))	1.54	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=1.54
+1a	R3	Житомирська humus (2016-2020 (XI тур))	2.08	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.08
+1a	R4	Закарпатська humus (2016-2020 (XI тур))	2.73	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.73
+1a	R5	Івано-Франківська humus (2016-2020 (XI тур))	3.22	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.22
+1a	R6	Львівська humus (2016-2020 (XI тур))	2.6	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.60
+1a	R7	Рівненська humus (2016-2020 (XI тур))	2.48	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.48
+1a	R8	Чернігівська humus (2016-2020 (XI тур))	2.71	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.71
+1a	R9	Вінницька humus (2016-2020 (XI тур))	2.9	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.90
+1a	R10	Київська humus (2016-2020 (XI тур))	3.1	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.10
+1a	R11	Полтавська humus (2016-2020 (XI тур))	3.29	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.29
+1a	R12	Сумська humus (2016-2020 (XI тур))	3.48	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.48
+1a	R13	Тернопільська humus (2016-2020 (XI тур))	3.25	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.25
+1a	R14	Харківська humus (2016-2020 (XI тур))	4.3	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=4.30
+1a	R15	Хмельницька humus (2016-2020 (XI тур))	2.76	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.76
+1a	R16	Черкаська humus (2016-2020 (XI тур))	2.98	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.98
+1a	R17	Чернівецька humus (2016-2020 (XI тур))	2.7	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.70
+1a	R18	Дніпропетровська humus (2016-2020 (XI тур))	3.72	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.72
+1a	R19	Запорізька humus (2016-2020 (XI тур))	3.63	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.63
+1a	R20	Кіровоградська humus (2016-2020 (XI тур))	4.01	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=4.01
+1a	R21	Миколаївська humus (2016-2020 (XI тур))	3.28	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.28
+1a	R22	Одеська humus (2016-2020 (XI тур))	3.59	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=3.59
+1a	R23	Херсонська humus (2016-2020 (XI тур))	2.15	UA01 табл. Б.1 (p4.txt)	confirmed	table weighted mean=2.15
+1a	R76	Волинська humus (2011-2015 (X тур))	1.56	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=1.56
+1a	R77	Житомирська humus (2011-2015 (X тур))	2.01	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.01
+1a	R78	Закарпатська humus (2011-2015 (X тур))	2.56	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.56
+1a	R79	Івано-Франківська humus (2011-2015 (X тур))	3.28	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.28
+1a	R80	Львівська humus (2011-2015 (X тур))	2.67	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.67
+1a	R81	Рівненська humus (2011-2015 (X тур))	2.27	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.27
+1a	R82	Чернігівська humus (2011-2015 (X тур))	2.41	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.41
+1a	R83	Вінницька humus (2011-2015 (X тур))	2.7	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.7
+1a	R84	Київська humus (2011-2015 (X тур))	2.98	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.98
+1a	R85	Полтавська humus (2011-2015 (X тур))	3.18	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.18
+1a	R86	Сумська humus (2011-2015 (X тур))	3.5	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.5
+1a	R87	Тернопільська humus (2011-2015 (X тур))	3.13	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.13
+1a	R88	Харківська humus (2011-2015 (X тур))	4.1	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=4.1
+1a	R89	Хмельницька humus (2011-2015 (X тур))	2.96	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.96
+1a	R90	Черкаська humus (2011-2015 (X тур))	3.06	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.06
+1a	R91	Чернівецька humus (2011-2015 (X тур))	2.6	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.6
+1a	R92	Дніпропетровська humus (2011-2015 (X тур))	3.77	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.77
+1a	R93	Донецька humus (2011-2015 (X тур))	3.8	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.8
+1a	R94	Запорізька humus (2011-2015 (X тур))	3.4	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.4
+1a	R95	Кіровоградська humus (2011-2015 (X тур))	4.11	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=4.11
+1a	R96	Луганська humus (2011-2015 (X тур))	3.91	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.91
+1a	R97	Миколаївська humus (2011-2015 (X тур))	3.24	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.24
+1a	R98	Одеська humus (2011-2015 (X тур))	3.77	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=3.77
+1a	R99	Херсонська humus (2011-2015 (X тур))	2.45	UA04 табл. Б.1 (3_2020.txt)	confirmed	table weighted mean=2.45
+1a	R104	Харківська humus (IX)	4.2	UA07 2_2015.txt, розд. 3.1 (текст)	confirmed	text=4,20; Б.1 table is an image in PDF, not read
+1a	R105	Донецька humus (IX)	4.17	UA07 2_2015.txt, розд. 3.1 (текст)	confirmed	text=4,17; Б.1 table is an image in PDF, not read
+1a	R106	Кіровоградська humus (IX)	4.1	UA07 2_2015.txt, розд. 3.1 (текст)	confirmed	text=4,10; Б.1 table is an image in PDF, not read
+1a	R107	Волинська humus (IX)	1.59	UA07 2_2015.txt, розд. 3.1 (текст)	confirmed	text=1,59; Б.1 table is an image in PDF, not read
+1a	R108	Житомирська humus (IX)	1.92	UA07 2_2015.txt, розд. 3.1 (текст)	confirmed	text=1,92; Б.1 table is an image in PDF, not read
+1a	R112	Кіровоградська (часовий ряд) humus (1961)	4.8	UA06 papers/w.txt (текст)	confirmed	text phrase located
+1a	R113	Кіровоградська (часовий ряд) humus (2005)	4.22	UA06 papers/w.txt (текст)	confirmed	text phrase located
+1a	R114	Кіровоградська (часовий ряд) humus (2015)	4.1	UA06 papers/w.txt (текст)	confirmed	text phrase located
+1b	R30	Чернігівська | n_hydrolysable_mg_kg	106.0	UA01 Додаток Б, табл. Б.3, друк. с. 185 (PDF с. 185)	confirmed	UA01 табл. Б.3, Чернігівська = 106,0
+1b	R31	Вінницька | n_hydrolysable_mg_kg	98.0	UA01 Додаток Б, табл. Б.3, друк. с. 185 (PDF с. 185)	confirmed	UA01 табл. Б.3, Вінницька = 98,0
+1b	R32	Київська | n_hydrolysable_mg_kg	128.0	UA01 Додаток Б, табл. Б.3, друк. с. 185 (PDF с. 185)	confirmed	UA01 табл. Б.3, Київська = 128,0
+1b	R46	Степ (усього, без АР Крим, Донецької, Луганської) | humus_pct	3.31	UA01 Додаток Б, табл. Б.1	confirmed	UA01 табл. Б.1, "Усього" Степ = 3,31
+1b	R47	Україна (усього, без АР Крим, Донецької, Луганської) | humus_pct	3.07	UA01 Додаток Б, табл. Б.1; текст розд. 3.1, друк. с. 38	confirmed	UA01 табл. Б.1, "Усього по Україні" = 3,07; текст розд. 3.1 також 3,07
+1b	R50	Степ (усього) | n_hydrolysable_mg_kg	112.7	UA01 Додаток Б, табл. Б.3, друк. с. 185	confirmed	UA01 табл. Б.3, "Усього" Степ = 112,7
+1b	R52	чорнозем типовий, легкосуглинковий | humus_pct	2.5-3.5	UA01 с. 29-30 (друк.)	confirmed	UA01 розд. 2.2 (текст): легкосуглинкові чорнозем типовий 2,5—3,5 %; діапазон описовий
+1b	R59	темно-сірий опідзолений, важкосуглинковий | humus_pct	3.0-3.5	UA01 с. 29 (друк.)	confirmed	UA01 розд. 2.2 (текст): важкі суглинки темно-сірих опідзолених 3—3,5 %; діапазон описовий
+1b	R103	Україна (усього) | humus_pct	3.16	UA04 Додаток Б, табл. Б.1, PDF с. 149	confirmed	UA04 табл. Б.1 "Усього по Україні" = 3,16
+1b	R110	Степ (усього) | humus_pct	3.4	UA07 розд. 3.1, друк. с. 20	confirmed	UA07 розд. 3.1 (текст): степова зона 3,40 %
+1b	R115	Кіровоградська обл., розріз 1 (Лісостеп; чорнозем типовий/звичайний, л | humus_pct	4.69	UA09 табл. 1, с. 223	confirmed	UA09 табл. 1 (d.txt): ділянка 1 ліс, гумус 4,69
+1b	R118	Кіровоградська обл., розріз 2 (Лісостеп; чорнозем типовий/звичайний, р | humus_pct	4.11	UA09 табл. 1, с. 223	confirmed	UA09 табл. 1 (d.txt): ділянка 2 рілля, гумус 4,11
+1b	R126	Кіровоградська обл., розріз 4 (Лісостеп; чорнозем типовий/звичайний, р | cn	9.9	UA09 табл. 2, с. 224	confirmed	UA09 табл. 2 (d.txt): розріз 4 рілля, C:N 9,9:1
+1b	R164	Біосферний заповідник «Асканія-Нова» (Херсонська обл.), темно-каштанов | n_total_pct	0.14	UA10 табл. 2, с. 56	confirmed	UA10 табл. 2 (a.txt): Переліг 20 р., 10-20 см, N 0,14 %; таблиця відповідає ряду (цілина 10-20 теж 0,14, не плутати)
+1b	R185	УПСЗ відділення «Хомутовський степ» (Донецька обл.), чорнозем звичайни | soc_g_kg	26.5	UA11 табл. 2, с. 106	confirmed	UA11 табл. 2 (b.txt): кошена цілина 10-20, C 2,65 % → 26,5 г/кг (C% × 10). Увага: у статті "С, %" прямо не названо органічним C
+1b	R195	УПСЗ відділення «Хомутовський степ» (Донецька обл.), чорнозем звичайни | cn	10.9	UA11 табл. 2, с. 106	confirmed	UA11 табл. 2 (b.txt): переліг 10-20, C 1,97 / N 0,18 = 10,94 → 10,9; табл. 3 дає 10,94
+1b	R199	УПСЗ відділення «Хомутовський степ» (Донецька обл.), чорнозем звичайни | n_total_pct	0.27	UA11 табл. 2, с. 106	confirmed	UA11 табл. 2 (b.txt): лісосмуга 0-10, N 0,27 %
+1b	R207	УПСЗ відділення «Хомутовський степ» (Донецька обл.), чорнозем звичайни | cn	13.3	UA11 табл. 2, с. 106	confirmed	UA11 табл. 2 (b.txt): лісосмуга 20-30, C 2,80 / N 0,21 = 13,33 → 13,3; табл. 3 дає 13,33
+1b	R210	УПСЗ відділення «Хомутовський степ» (Донецька обл.), чорнозем звичайни | cn	11.6	UA11 табл. 2, с. 106	confirmed	UA11 табл. 2 (b.txt): рілля 0-10, C 2,08 / N 0,18 = 11,56 → 11,6; табл. 3 дає 11,56
+1b	R219	Агрономічна дослідна станція НУБіП (Васильківський р-н, Київська обл.) | humus_pct	4.23	UA12 табл. 1, с. 27	confirmed	UA12 табл. 1 (c.txt): контроль, 10-20 см, гумус 4,23 %
+2a	C3	XI 2016-2020 Житомирська SOC from humus	12.06	compare_oblast.csv	confirmed	humus 2.08×10/1,724 = 12.065
+2a	C9	XI 2016-2020 Вінницька SOC from humus	16.82	compare_oblast.csv	confirmed	humus 2.9×10/1,724 = 16.821
+2a	C19	XI 2016-2020 Запорізька SOC from humus	21.06	compare_oblast.csv	confirmed	humus 3.63×10/1,724 = 21.056
+2a	C42	X 2011-2015 Запорізька SOC from humus	19.72	compare_oblast.csv	confirmed	humus 3.4×10/1,724 = 19.722
+2a	C49	IX 2006-2010 Донецька SOC from humus	24.19	compare_oblast.csv	confirmed	humus 4.17×10/1,724 = 24.188
+2a	ALL	all 51 rows of compare_oblast.csv SOC = humus×10/1,724		compare_oblast.csv	confirmed	rows with diff >0.006: 0
+2b	README site table	12 rows (N/SOC meas and SG medians) vs compare_sites.csv	12	compare_sites.csv	confirmed	rows matched on site+depth: 12/12; unmatched []
+2b	README tables (all numbers)	526 numeric tokens in table rows	526	compare_*.csv (4 named files)	confirmed	confirmed 465; years/labels 59; not found 2 (2 tokens not found, listed separately as README L18)
+2b	README L18	token 1301 in table row	1301	README.md	confirmed	reference_profiles.csv has 1301 data rows (1302 lines incl. header); not in the 4 named compare files
+2b	README L18	token 1225 in table row	1225	README.md	not_found	1301 − 76 = 1225 (arithmetic holds); dedup count is not in any compare CSV, cannot be checked from them

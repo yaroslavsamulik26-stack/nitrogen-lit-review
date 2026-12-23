@@ -3,12 +3,15 @@
 
 Виміряне: validation/reference_ua.csv (IX тур 2006-2010 — лише 5 областей з тексту; X тур 2011-2015; XI тур 2016-2020).
 Гумус → SOC: SOC г/кг = гумус% × 10 / 1,724 (основне); чутливість: /2,0.
-Поправка на метод (Тюрін недооцінює C проти сухого спалювання) ×1,1 і ×1,3 — показана окремо, не основна.
+Поправка на метод (припущення: Тюрін занижує C проти сухого спалювання; джерела для множників 1,1 і 1,3 немає) ×1,1 і ×1,3 — показана окремо, не основна.
 SoilGrids: SOC dg/kg ÷10 → г/кг; N cg/kg ÷100 → г/кг (через read() із soilgrids_oblasts.py).
 Варіанти глибини (комірки 0,025°, зважування по шарах 0–5, 5–15, 15–30):
-  a_0-20: (5·L0 + 10·L1 + 5·L2)/20  — 15–30 см береться як 5 см з 15 (приблизно)
-  b_0-30: (5·L0 + 10·L1 + 15·L2)/30
-  c_5-30: (10·L1 + 15·L2)/25        — основна метрика репозиторію (без 0–5 см)
+  a_0-20: (5·L0 + 10·L1 + 5·L2)/20  — ОСНОВНЕ порівняння: гумус орного шару (приблизно 0–20 см) проти того ж шару SoilGrids
+                                        (15–30 см береться як 5 см з 15, приблизно)
+  b_0-30: (5·L0 + 10·L1 + 15·L2)/30 — ОСНОВНЕ для глибини 0–30 см
+  c_5-30: (10·L1 + 15·L2)/25        — ЧУТЛИВІСТЬ: без шару 0–5 см (відомий артефакт SoilGrids у верхніх 5 см ріллі);
+                                        це не збіг глибин з виміром, тому не основна метрика
+Глибина відбору в доповідях Держґрунтохорони не названа; орний шар 0–20 см прийнято як припущення.
 Агрегація по області: медіана по комірках всередині області; рілля = комірки з часткою ріллі WorldCover > 50% (мінімум 5 комірок);
 для довідки — всі комірки.
 Зона — за зоною з доповіді (примітка в reference_ua.csv: Закарпатська й Івано-Франківська віднесені до Полісся); SoilGrids по зоні —
@@ -27,6 +30,7 @@ from rasterio.features import geometry_mask
 from shapely.geometry import mapping
 
 THR, MIN_CELLS = 0.5, 5
+DEPTH_ROLE = {"a_0-20": "основна (збіг з орним шаром)", "b_0-30": "основна (0-30 см)", "c_5-30": "чутливість (без 0-5 см)"}
 DEPTHS = {"a_0-20": (5, 10, 5), "b_0-30": (5, 10, 15), "c_5-30": (0, 10, 15)}
 CONV = {"гумус/1,724 (основне)": 1 / 1.724 * 10, "гумус/2,0 (чутливість)": 10 / 2.0,
         "гумус/1,724 ×1,1 (поправка на метод)": 10 / 1.724 * 1.1, "гумус/1,724 ×1,3 (поправка на метод)": 10 / 1.724 * 1.3}
@@ -104,8 +108,13 @@ def main():
         m = np.zeros((S.H, S.W), bool)
         for k in keys:
             m |= masks[k]
+        n_meas = int(((ob.tour == r.tour) & (ob.zone == r.zone)).sum())
+        n_tour = int((ob.tour == r.tour).sum())
         z = {"tour": r.tour, "zone": r.zone, "humus_pct": r.value, "SOC_measured_gkg": r.value * 10 / 1.724,
-             "n_oblasts_in_zone": len(keys)}
+             "n_oblasts_in_zone": len(keys),
+             "n_oblasts_measured_this_tour": n_meas,
+             "n_oblasts_measured_tour_total": n_tour,
+             "SG_zone_composition_from": "X 2011-2015" if r.tour == "IX 2006-2010" else r.tour}
         for dn in DEPTHS:
             for tag, cropland in (("crop", True), ("all", False)):
                 z[f"SG_SOC_{dn}_{tag}_median"] = agg(sg[(dn, "soc")], m, cropland)[0]
@@ -140,7 +149,7 @@ def main():
                         for stat in (("median",) if level == "zone" else ("median", "mean")):
                             col = f"SG_SOC_{dn}_{tag}_{stat}"
                             o = metr(meas, dd[col])
-                            mrows.append({"level": level, "tour": tour, "depth": dn, "cells": tag, "SG_stat": stat,
+                            mrows.append({"level": level, "tour": tour, "depth": dn, "depth_role": DEPTH_ROLE[dn], "cells": tag, "SG_stat": stat,
                                           "humus_to_SOC": cn, **o})
     met = pd.DataFrame(mrows)
     # N: SoilGrids total N vs Корнфілд — лише Spearman
@@ -158,6 +167,14 @@ def main():
             kj_rows.append({"level": "oblast", "tour": "XI 2016-2020", "depth": dn, "cells": tag, "SG_stat": "median",
                             "humus_to_SOC": "РАНГОВЕ порівняння: Корнфілд (гідролізований N, мг/кг) vs SoilGrids N загальний (г/кг); інші величини, лише Spearman",
                             "n": int(ok.sum()), "spearman": rho, "spearman_p": p})
+    # довідка: Корнфілд проти виміряного гумусу тих самих областей (XI тур) і SoilGrids SOC проти того ж гумусу
+    hxi = ob[ob.tour == "XI 2016-2020"].set_index("name").value
+    kh = kj.set_index("name").value
+    common = [n for n in kh.index if n in hxi.index]
+    rho, p = stats.spearmanr(kh[common], hxi[common])
+    kj_rows.append({"level": "oblast", "tour": "XI 2016-2020", "depth": "-", "cells": "-", "SG_stat": "-",
+                    "humus_to_SOC": "ДОВІДКА: Корнфілд (мг/кг) проти виміряного гумусу (%) тих самих областей, без SoilGrids",
+                    "n": len(common), "spearman": rho, "spearman_p": p})
     met = pd.concat([met, pd.DataFrame(kj_rows)], ignore_index=True)
     met = met.round(3)
     met.to_csv(os.path.join(HERE, "compare_oblast_metrics.csv"), index=False, encoding="utf-8-sig")
@@ -189,7 +206,7 @@ def plots(df, zdf):
             ok = d[["SOC_measured_gkg", f"SG_SOC_{dn}_crop_median"]].dropna()
             t = f"{tour} тур, SG {dn}, рілля (n={len(ok)})"
             if len(ok) >= 4:
-                t += f"\nrho={stats.spearmanr(*ok.T.values)[0]:.2f}, зміщення={100*(ok.iloc[:,1].sum()-ok.iloc[:,0].sum())/ok.iloc[:,0].sum():+.0f}%"
+                t += f"\nSpearman={stats.spearmanr(*ok.T.values)[0]:.2f}, зміщення={100*(ok.iloc[:,1].sum()-ok.iloc[:,0].sum())/ok.iloc[:,0].sum():+.0f}%"
             ax.set_title(t, fontsize=8, loc="left")
             ax.set_xlabel("виміряний SOC (гумус/1,724), г/кг", fontsize=8)
             ax.set_ylabel("SoilGrids SOC, г/кг", fontsize=8)
