@@ -1,0 +1,35 @@
+nubip.edu.ua | https://nubip.edu.ua/sites/default/files/u391/periodichna_dopovid2020_208s_blok.pdf (403; WebFetch: не резолвиться)
+media.iogu.gov.ua | https://media.iogu.gov.ua/literatura/periodically/3_2020.pdf (403; також 2_2015.pdf, 1_2010.pdf, research/1-...10 туру...2017.pdf, soil/*.pdf) - ГОЛОВНА ПРОБЛЕМА: там Національна доповідь 2010, періодична 2015 і 2020 (X тур 2011-2015), збірки "Охорона ґрунтів"
+www.old.iogu.gov.ua | https://www.old.iogu.gov.ua/ (403; там дублі періодичної доповіді 2020 і журналу "Охорона ґрунтів")
+dspace.vspu.edu.ua | https://dspace.vspu.edu.ua/bitstreams/247d83c5-b301-46a6-b389-76547563188c/download (403)
+core.ac.uk | https://core.ac.uk/download/297131766.pdf (403)
+periodicals.karazin.ua | https://periodicals.karazin.ua/ecology/article/download/9077/8600 (403)
+repo.btu.kharkiv.ua (repo.btu.kharkov.ua) | https://repo.btu.kharkov.ua/bitstream/123456789/17947/1/Vkhnau_grunt_2016_1_4.pdf (403; Вісник ХНАУ, лучні чорноземи: гумус і загальний N у довготривалому досліді)
+journals.uran.ua | https://journals.uran.ua/ (connection reset)
+soilscience.org.ua | https://soilscience.org.ua/ (502 від проксі)
+dglib.nubip.edu.ua | https://dglib.nubip.edu.ua/bitstreams/51f7e31f-ee6a-4289-bae7-71aa7ee15f7f/download (HTTP 500 від хоста)
+api.crossref.org | https://api.crossref.org/works?query=humus+oblast+Ukraine&rows=1 (429, ліміт запитів, не блокування)
+zenodo.org | (403, побачено в логах проксі)
+eutils.ncbi.nlm.nih.gov | (403, побачено в логах проксі)
+journals.nubip.edu.ua | https://journals.nubip.edu.ua/index.php/Agronomija/en/article/view/14718/13419 (404 на дані сторінки)
+--- друга хвиля ---
+repo.btu.kharkiv.ua | https://repo.btu.kharkiv.ua/bitstream/123456789/17947/1/Vkhnau_grunt_2016_1_4.pdf (repo.btu.kharkov.ua віддає 301 на цей хост, проксі його не дозволяє, 403; потрібно дозволити repo.btu.kharkiv.ua)
+journals.uran.ua | https://journals.uran.ua/ (connection reset на боці сайту)
+core.ac.uk | https://core.ac.uk/download/297131766.pdf (сайт відмовляє: HTTP 403 з HTML-сторінкою на 5 КБ, не PDF)
+--- примітка: media.iogu.gov.ua, www.old.iogu.gov.ua, nubip.edu.ua, dspace.vspu.edu.ua, periodicals.karazin.ua, zenodo.org пізніше відкриті; рядки вище про них історичні ---
+# --- задача 1.1-B (валідація SoilGrids), 2026-12-23, до відкриття мережі (403) ---
+soil.copernicus.org
+essd.copernicus.org
+www.isric.org
+edepot.wur.nl
+research.wur.nl
+oneecosystem.pensoft.net
+www.nature.com
+idp.nature.com
+api.semanticscholar.org
+export.arxiv.org
+www.researchgate.net
+www.mdpi.com
+core.ac.uk
+oatao.univ-toulouse.fr
+# після відкриття мережі soil.copernicus.org відкрився (PDF Poggio 2021 завантажено)

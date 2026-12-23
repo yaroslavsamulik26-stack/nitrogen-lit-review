@@ -1,0 +1,22 @@
+{
+"49.7172,36.8167": {
+"nitrogen|0-5cm|Q0.05": 0.9,
+"nitrogen|0-5cm|Q0.95": 36.49,
+"nitrogen|0-5cm|mean": 11.15,
+"nitrogen|5-15cm|Q0.05": 0.3,
+"nitrogen|5-15cm|Q0.95": 29.7,
+"nitrogen|5-15cm|mean": 5.81,
+"nitrogen|15-30cm|Q0.05": 0.19,
+"nitrogen|15-30cm|Q0.95": 29.73,
+"nitrogen|15-30cm|mean": 5.27,
+"soc|0-5cm|Q0.05": 4.8,
+"soc|0-5cm|Q0.95": 421.1,
+"soc|0-5cm|mean": 85.3,
+"soc|5-15cm|Q0.05": 4.0,
+"soc|5-15cm|Q0.95": 229.7,
+"soc|5-15cm|mean": 47.6,
+"soc|15-30cm|Q0.05": 2.0,
+"soc|15-30cm|Q0.95": 123.2,
+"soc|15-30cm|mean": 41.6
+}
+}
