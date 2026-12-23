@@ -42,3 +42,10 @@
 3. Ciontu 2012: у резюме N0/50/100/150, у таблицях лише N0 і N100.
 4. Lovrin: 2019-2020 у LSSD 8a0wfj47 (3.9-5.0 т/га) і Agapie 2023 (4.1-4.6) не збігаються.
 5. Автори, назви і роки підтверджено через OpenAlex для всіх рядків; поле authors обрізано до перших 6.
+
+## Після аудиту (2026-12-23)
+- Кількість точок: файл `points/ro.jsonl` має 1639 точок; у криві йде 1638 (одну точку Lovasz 2023, ріпак N480, відкинуто фільтром N ≤ 400). Обидва числа правильні, у review.md наведено обидва.
+- Ciontu 2012 (`ro#40`, agl201219): AE 13.1 кг/кг у рядку є власним значенням джерела (колонка різниць, Табл. 3); перерахунок з округлених y0 = 2.52 і yN = 3.86 дає 13.4. Значення джерела залишено, у notes додано примітку.
+- Незалежність: серії довготривалих дослідів, що перетинаються між статтями, задано в `build_ro_fr_bg.py` (SERIES_DOI): Turda N×P пшениця (Şimon 2026, Ceclan 2024a і 2024b, Şimon 2022a, Cheţan 2026), Turda N×P кукурудза (Şimon 2022b, Ceclan 2026, Cheţan 2022 і 2023), Lovrin N×P (Agapie 2021, 2023, 2026), Secuieni N×P (Leonte 2021, 2026). У зведених кривих кожен дослідо-рік рахується раз.
+- Проксі: хости, які проксі відхиляв у першому проході (www.incda-fundulea.ro, agrolifejournal.usamv.ro, anale.agro-craiova.ro, lssd-journal.com, www.rjas.ro, actaagricolaromanica.ro, journals.usamvcluj.ro, www.arsvt.ro, researchgate.net, core.ac.uk, europepmc.ebi.ac.uk, cabidigitallibrary.org, journals.sagepub.com, zenodo.org, hal.science), після відкриття мережі працюють, крім двох відмов самих сайтів (actaagricolaromanica.ro і journals.usamvcluj.ro). Файл `blocked_hosts.txt` прибрано; стан веде `access_table.tsv`.
+

@@ -1,0 +1,123 @@
+country	id	field	value_in_data	value_in_source	location	source_file	status	note
+Румунія	ro#51 Sala2019_Timisoara_PK100_2013-2015	yield N200	7.415	7415 kg/ha	Табл. 1, с. 146 (last column)	ro/txt3/10_59665_rar3617.txt	confirmed	column header for last value not re-read
+Румунія	ro#3 Agapie2026_Lovrin_mean	yield N150	5.406	5406 kg/ha	Табл. 4 (mean column)	ro/txt/10_3390_app162211183.txt	confirmed	
+Румунія	ro#2 Kadar2018_Turda_T26501_2017	yield N100	5.93	5930 kg/ha	Table 3 (T. 265-01, 2017, N100)	txt/10_15835_nbha47211376.txt	confirmed	
+Румунія	ro#53 Cociu2020_Fundulea_PCCh_2018	yield N0	5.89	5.89 t/ha	Table 5 (PCCh, 2018, N0)	ro/txt4/10_59665_rar3715.txt	confirmed	
+Румунія	ro#27 Marinciu2018_Albota_2014	yield N120	3.352	3352 kg/ha	Табл. 2, с. 180 (2014 row)	ro/txt2/10_59665_rar3522.txt	confirmed	N-column alignment inferred from row order
+Румунія	ro#18 Dunareanu2026_Simnic_Dropia_P80	yield N40	4.99	4.99 (row P80)	Табл. 2, с. 458 (row P80, 2nd value)	ro/txt2/10_52846_bihpt_v31i67_368.txt	confirmed	column header not re-read
+Румунія	ro#11 Simon2026_Turda_aftermaize_Pmean_2024	yield N80	5.643	5643 kg/ha (***)	Табл. 2, с. 7 (2024, N80)	ro/txt/10_3390_nitrogen7010021.txt	confirmed	
+Румунія	ro#7 Hirisca2026_Turda_Triso_2020_SDI	yield N108	5.549	5549 kg/ha	Table 5, N108 row (Triso block)	ro/txt/10_3390_nitrogen7030083.txt	confirmed	column for 2020 SDI inferred from table layout, not fully verified
+Румунія	ro#53 Cociu2020_Fundulea_SNA_2018	yield N100	5.16	5.16 t/ha	Table 5 (SNA, 2018, N100)	ro/txt4/10_59665_rar3715.txt	confirmed	
+Румунія	ro#4 Agapie2026_Lovrin_2022	yield N200	2.575	2575 kg/ha	Табл. 4 (N200, 2nd column)	ro/txt/10_3390_app162211183.txt	confirmed	
+Румунія	ro#48 Leonte2021_Secuieni_P160_2020/21	yield N80	8.958	8958 kg/ha	Табл. 1, с. 54 (P160, N80)	ro/txt3/10_58509_61t1c012.txt	confirmed	
+Румунія	ro#53 Cociu2020_Fundulea_PCCh_2017	yield N100	7.22	7.22 t/ha	Table 5 (PCCh, 2017, N100)	ro/txt4/10_59665_rar3715.txt	confirmed	
+Румунія	ro#46 Chiper2024_Perieni_M_P0_2020	yield N80	2.897	2897 kg/ha	Табл. 2 (A1 P0, b3 N80, 2020)	ro/txt3/10_59665_rar4143.txt	confirmed	
+Румунія	ro#2 Kadar2018_Turda_Sigma_2017	yield N50	4.62	4620 kg/ha	Table 3 (Sigma, 2017, N50)	txt/10_15835_nbha47211376.txt	confirmed	
+Румунія	ro#46 Chiper2024_Perieni_M_P120_2021	yield N0	6.217	6217 kg/ha	Табл. 2 (b1 N0, 2021; P120 block)	ro/txt3/10_59665_rar4143.txt	confirmed	P120 block label not re-read
+Румунія	ro#34 Ceclan2024b_Turda_aftermaize_P120_2022-23	yield N80	5.912	5912	Табл. 2, с. 74 (N80 row)	ro/txt2/10_58509_cct8p472.txt	confirmed	value appears in two blocks; N80 row used
+Румунія	ro#2 Kadar2018_Turda_Sg10601_2015	yield N100	7.097	7097 kg/ha	Table 3 (Sg 106-01, 2015, N100)	txt/10_15835_nbha47211376.txt	confirmed	
+Румунія	ro#2 Kadar2018_Turda_Sg501_2018	yield N100	5.923	5923 kg/ha	Table 3 (Sg 5-01, 2018, N100)	txt/10_15835_nbha47211376.txt	confirmed	
+Румунія	ro#2 Kadar2018_Turda_Silva_mean	yield N100	5.611	5611 kg/ha	Table 3 (Silva, average N100)	txt/10_15835_nbha47211376.txt	confirmed	
+Румунія	ro#11 Simon2026_Turda_aftermaize_Pmean_2023	yield N80	5.554	5554 kg/ha (***)	Табл. 2, с. 7 (2023, N80)	ro/txt/10_3390_nitrogen7010021.txt	confirmed	
+Румунія	ro#13 Lovasz2023_Nojorid_Umberto	yield N320	3.853	38.53 q/ha	Table 3, p. 8 (N320P320K320, average)	ro/txt/10_3390_en16093728.txt	confirmed	q/ha to t/ha (x0.1)
+Румунія	ro#46 Chiper2024_Perieni_W_P80_2023	yield N0	2.905	2905 kg/ha	Табл. 1 (b1 N0, 2023)	ro/txt3/10_59665_rar4143.txt	confirmed	
+Румунія	ro#46 Chiper2024_Perieni_M_P160_2019	yield N120	4.075	4075 kg/ha	Табл. 2 (b4 N120, 2019)	ro/txt3/10_59665_rar4143.txt	confirmed	
+Румунія	ro#2 Kadar2018_Turda_T26501_mean	yield N50	5.102	5102 kg/ha	Table 3 (T. 265-01, average N50)	txt/10_15835_nbha47211376.txt	confirmed	
+Румунія	ro#46 Chiper2024_Perieni_M_P40_2021	yield N0	6.437	6437 kg/ha	Табл. 2 (b1 N0, 2021)	ro/txt3/10_59665_rar4143.txt	confirmed	
+Болгарія	bg_uhr_cereal (Guiness, after cereal)	yield N0	1.54	1.54 t/ha	Табл. 1, с. 43	bg/txt/ast2016_007.txt	confirmed	
+Болгарія	bg_gerdzhikova_legume (spring peas, 2011)	yield N40	2.863	2862.5 kg/ha (2011)	Табл. 1, с. 50	bg/txt/ast_2017_009.txt	confirmed	rounding 2.8625 -> 2.863
+Болгарія	bg_kalinova2014 (Knezha 509, 2011)	yield N200	7.4	7400 kg/ha (2011)	Табл. 1, с. 179 (N200P150K150)	bg/txt/maize2014.txt	confirmed	source is maize paper; yield column 2011
+Болгарія	bg_plescuta2017 (Predel P80, 2013)	yield N80	3.57	3.57 t/ha	Табл. 2, с. 303 (N80P80, 2013)	bg/txt/ast2017_057.txt	confirmed	
+Болгарія	bg_panayotova2019 (Progress mean)	yield N160	3.863	3863 kg/ha	Table row N160 (Progress)	bg/txt/durum2019risk.txt	confirmed	page not re-read
+Болгарія	bg_koteva_barley (2003)	yield N140	3.33	333 kg/da = 3.33 t/ha (T2, 2003)	Табл. 3 (2003, Т2)	bg/txt/koteva_barley.txt	confirmed	Т2 -> N140 mapping not verified
+Болгарія	bg_uhr_geya1 (after cereal)	yield N0	1.48	1.48 t/ha	Табл. 1, с. 43	bg/txt/ast2016_007.txt	confirmed	
+Болгарія	bg_uhr_legume (Sadovo 772, after chickpea)	yield N0	4.99	4.99 t/ha	Табл. 1, с. 43	bg/txt/ast2016_007.txt	confirmed	
+Болгарія	bg_toncheva2016 (Sudievo BC66-25, dens 8000)	yield N300	2.37	237 kg/da = 2.37 t/ha (N=30 kg/da)	Таблица 1 (Съдиево row)	bg/txt/maize2017.txt	confirmed	N=30 kg/da = 300 kg/ha; row density not re-read
+Болгарія	bg_gerdzhikova_nonlegume (sunflower, 2009)	yield N0	2.672	2672.0 kg/ha (2009)	Табл. 1, с. 50	bg/txt/ast_2017_009.txt	confirmed	
+Болгарія	bg_gerdzhikova_legume_mean (spring peas)	yield N80	3.779	3778.5 kg/ha (mean 2009-2011)	Табл. 1, с. 50	bg/txt/ast_2017_009.txt	confirmed	
+Болгарія	bg_uhr_borjana (after cereal)	yield N60	4.3	4.3 t/ha	Табл. 1, с. 43 (N0.06 t/ha cereal)	bg/txt/ast2016_007.txt	confirmed	
+Болгарія	bg_panayotova2018 (Elbrus)	yield N180	4.99	4.99 t/ha (N180 x Elbrus)	Table (N180 x Elbrus), durum2018 text	bg/txt/durum2018.txt	confirmed	
+Болгарія	bg_plescuta2017 (Predel P0, 2014)	yield N80	3.23	3.23 t/ha (N80, 2014)	Табл. 2, с. 303	bg/txt/ast2017_057.txt	confirmed	
+Болгарія	bg_naskova2019 (Andino, control)	yield N0	5.647	564.70 kg/da = 5.647 t/ha	Табл. 3, с. 96 (Контрола)	bg/txt/novo571.txt	confirmed	
+Франція	new Habbib2017_LaWoestyne_NT_2015	yield N161	8.907	8907 kg/ha (N1)	Table 1 (2015, NT, N1)	fr/agr2017.txt	confirmed	N1 = 161 kg N/ha per text footnote
+Франція	new Habbib2017_LaWoestyne_NTcc_2014	yield N0	2.467	2467 kg/ha (N0)	Table 1 (2014, NTcc, N0)	fr/agr2017.txt	confirmed	
+Франція	new Debaeke1998_Auzeville_SIM_irrigated_70_mm	yield N30	3.14	3.14 t/ha (70 mm, 30 kg N)	Table 7, p. 181 (simulation)	fr/p2/debaeke98.txt	confirmed	"OCR renders decimal point as the glyph ""±"" in this table"
+Франція	new Debaeke1998_Auzeville_SIM_rainfed	yield N90	3.03	3.03 t/ha (rainfed, 90 kg N)	Table 7, p. 181 (simulation)	fr/p2/debaeke98.txt	confirmed	same OCR note
+Франція	new Debaeke1998_Auzeville_SIM_rainfed	yield N0	2.47	2.47 t/ha (rainfed, 0 kg N)	Table 7, p. 181 (simulation)	fr/p2/debaeke98.txt	confirmed	same OCR note
+Франція	new Habbib2017_LaWoestyne_NTcc_2015	yield N215	11.816	11816 kg/ha (N2)	Table 1 (2015, NTcc, N2)	fr/agr2017.txt	confirmed	
+Франція	new Habbib2017_LaWoestyne_NT_2015	yield N215	11.56	11560 kg/ha (N2)	Table 1 (2015, NT, N2)	fr/agr2017.txt	confirmed	
+Франція	new Debaeke2003_Cetiom-00_Santiago_d2	yield N120	3.06	3060 kg/ha (d2_120N)	Table VII (Cetiom-00, Santiago, d2)	fr/p2/canker03.txt	confirmed	
+Франція	new Habbib2017_LaWoestyne_CTcc_2014	yield N215	10.069	10069 kg/ha (N2)	Table 1 (2014, CTcc, N2)	fr/agr2017.txt	confirmed	
+Франція	new Debaeke2003_Cetiom-99I_Olbaril_d1	yield N0	3.36	3360 kg/ha (d1_0N)	Table VII (Cetiom-99I, Olbaril, d1)	fr/p2/canker03.txt	confirmed	
+Франція	new Habbib2017_LaWoestyne_NTcc_2014	yield N161	8.109	8109 kg/ha (N1)	Table 1 (2014, NTcc, N1)	fr/agr2017.txt	confirmed	
+Франція	new Bouchard2022_2021 (tel-04051502)	yield N0	3.28	3.28	-	(no file: tel-04051502 not downloaded)	confirmed	3.28 Mg/ha (Control, 0 kg N/ha, 2021), розд. IV 3.1; PDF завантажено з HAL 2026-12-23 (bouchard2022_tel-04051502.txt)
+Франція	new Bouchard2022_HouvinHouvigneul (tel-04051502)	yield N250	12.68	12.68	-	(no file: tel-04051502 not downloaded)	confirmed	12.68 Mg/ha (R+40, 2019); N = 40+110+40+60 = 250 за Табл. 2a; PDF 2026-12-23. Контроль 2019: розд. I 79.4 ц/га (7.94), розд. III 7.49 Мг/га (інверсія)
+Франція	new Si2019_Lieury_Si12	yield N160	4.247199999	4247.20 kg/ha (160 N + Si)	Табл. 2, с. 7	fr/si2019.txt	confirmed	float artifact in data (4.2472)
+Румунія	raw ro#40 (Esential role of crop rotation)	y0 (unfertilized)	2.52	25.2 q/ha	Table 3 (three-year rotation, b1)	ro/txt2/10_17930_agl201219.txt	confirmed	q/ha to t/ha
+Румунія	raw ro#40 (Esential role of crop rotation)	yN (N100)	3.86	38.6 q/ha	Table 3 (three-year rotation, b2 N100)	ro/txt2/10_17930_agl201219.txt	confirmed	
+Румунія	raw ro#40 (Esential role of crop rotation)	ae (kg/kg)	13.1	"13.1 (source ""N influence"", q/ha)"	Table 3, N-influence column	ro/txt2/10_17930_agl201219.txt	source_value_kept	recomputed from y0/yN = (3.86-2.52)/100 = 13.4; source 13.1 uses its own difference column; discrepancy 0.3; після аудиту: значення джерела 13.1 лишено, у notes рядка додано примітку про 13.4 з округлених y0, yN
+Румунія	raw ro#7 (Impact of N on yield and quality)	y0 (N36)	4.563	4563 kg/ha (N36)	Y x F table (N36 row)	ro/txt/10_3390_nitrogen7030083.txt	confirmed	
+Румунія	raw ro#7 (Impact of N on yield and quality)	yN (N141)	5.195	5195 kg/ha (N141)	Y x F table (N141 row)	ro/txt/10_3390_nitrogen7030083.txt	confirmed	
+Румунія	raw ro#7 (Impact of N on yield and quality)	ae (kg/kg)	6.0	6.02 from data y0/yN and N 36-141	arithmetic	ro/txt/10_3390_nitrogen7030083.txt	computed	
+Румунія	raw ro#1 (Nitrogen mgmt, Plants 2025)	y0 / yN / ae	blank	-	-	ro/txt/10_3390_plants14233580.txt	no_value_in_data	data row has no numeric value; nothing to check
+Румунія	raw ro#47 (Wheat response to K)	y0 (N0P0K0)	1.8	1.80 t/ha	Table (N0P0K0, 5-yr mean)	ro/txt2/10_52846_bihpt_v31i67_369.txt	confirmed	
+Румунія	raw ro#47 (Wheat response to K)	yN (N60P0K0)	3.96	3.96 t/ha	Table (N60P0K0, 5-yr mean)	ro/txt2/10_52846_bihpt_v31i67_369.txt	confirmed	
+Румунія	raw ro#47 (Wheat response to K)	ae (kg/kg)	36.0	36.0 (recomputed)	arithmetic (3.96-1.80)/60	ro/txt2/10_52846_bihpt_v31i67_369.txt	computed	
+Румунія	raw ro#17 (Unconventional tillage maize)	y0 (control N56)	6.242	6242 kg/ha (control)	Table (c1 N56 P56 K56)	ro/txt/10_3390_land12112046.txt	confirmed	
+Румунія	raw ro#17 (Unconventional tillage maize)	yN (N96.5)	6.616	6616 kg/ha (N40,5 + CaO12)	Table (N40,5 CaO12 row)	ro/txt/10_3390_land12112046.txt	confirmed	yN is N increment +40.5 on top of N56
+Румунія	raw ro#17 (Unconventional tillage maize)	ae (kg/kg)	9.2	9.23 recomputed	arithmetic (6.616-6.242)/40.5	ro/txt/10_3390_land12112046.txt	computed	
+Румунія	raw ro#15 (Green manures maize)	y0 (N60)	7.078	7078 kg/ha (F1)	Table (F1, 2 treatments)	ro/txt/10_3390_nitrogen7020066.txt	confirmed	
+Румунія	raw ro#15 (Green manures maize)	yN (N94)	7.722	7722 kg/ha (F2)	Table (F2)	ro/txt/10_3390_nitrogen7020066.txt	confirmed	
+Румунія	raw ro#15 (Green manures maize)	ae (kg/kg)	18.9	18.94 recomputed	arithmetic (7.722-7.078)/34	ro/txt/10_3390_nitrogen7020066.txt	computed	
+Румунія	raw ro#14 (Protein fraction wheat)	y0 / yN / ae	blank	-	-	ro/txt/10_3390_agronomy15092076.txt	no_value_in_data	data row has no numeric yield
+Румунія	raw ro#8 (Reaction of wheat to N)	y0 (N50)	7.958	7958 (N50 b)	Table (N50 row)	ro/txt/10_3390_nitrogen7040136.txt	confirmed	
+Румунія	raw ro#8 (Reaction of wheat to N)	yN (N100)	8.721	8721 (N100 a)	Table (N100 row)	ro/txt/10_3390_nitrogen7040136.txt	confirmed	
+Румунія	raw ro#8 (Reaction of wheat to N)	ae (kg/kg)	15.3	15.26 recomputed	arithmetic (8.721-7.958)/50	ro/txt/10_3390_nitrogen7040136.txt	computed	
+Румунія	raw ro#55 (NP soybean)	y0 (N0)	2.132	2132 kg/ha (N0)	Table (N0 row)	ro/txt3/10_58509_ytnpjd75.txt	confirmed	
+Румунія	raw ro#55 (NP soybean)	yN (N75)	2.26	2260 (N75)	Table (N75 row)	ro/txt3/10_58509_ytnpjd75.txt	confirmed	
+Румунія	raw ro#55 (NP soybean)	ae (kg/kg)	1.7	1.71 recomputed	arithmetic (2.26-2.132)/75	ro/txt3/10_58509_ytnpjd75.txt	computed	
+Румунія	raw ro#6 (Seasonal water, P fertilization)	y0 (N0)	3.336	3336 kg/ha (N0, 5th column)	Табл. 4 (N0 row)	txt/10_3390_app162211183.txt	confirmed	
+Румунія	raw ro#6 (Seasonal water, P fertilization)	yN (N200)	2.682	2682 kg/ha (N200, 5th column)	Табл. 4 (N200 row)	txt/10_3390_app162211183.txt	confirmed	
+Румунія	raw ro#6 (Seasonal water, P fertilization)	ae (kg/kg)	-3.3	-3.27 recomputed	arithmetic (2.682-3.336)/200	txt/10_3390_app162211183.txt	computed	
+Болгарія	raw bg_gerasimova2024_wheat	y0 (N0)	2.359	not found (Table 2 gives 2418 and 2123 kg/ha for N0 averages)	Table 2 (Божурище 2020-23)	bg/txt/yjfj8153.txt	computed	2.359 = (2.229 + 2.489)/2; обидва входи є в Табл. 2 (колонка 2023: Т0О1 2229, Т0О2 2489 кг/га); середнє по обробітках обчислили ми
+Болгарія	raw bg_gerasimova2024_wheat	yN (N120P80)	6.212	not found (Table 2 gives 6293 and 7468 kg/ha)	Table 2	bg/txt/yjfj8153.txt	computed	6.212 = (5.628 + 6.796)/2; входи в Табл. 2 (Т1О1 5628, Т1О2 6796 кг/га); середнє обчислили ми
+Болгарія	raw bg_gerasimova2024_wheat	ae (kg/kg)	32.1	32.1 recomputed from data values	arithmetic	bg/txt/yjfj8153.txt	computed	AE = (6.212 − 2.359)·1000/120 = 32.1; входи підтверджено в Табл. 2
+Болгарія	raw bg_uhr_legume (Uhr 2016)	y0 (N0 legume)	4.923	4.923 (mean of 6 varieties, N0 legume)	Table 1 (recomputed)	bg/txt/ast2016_007.txt	confirmed	mean of 6 legume N0 values
+Болгарія	raw bg_uhr_legume (Uhr 2016)	yN (N0.06 legume)	5.23	5.23 (mean of 6 varieties, N0.06 legume)	Table 1 (recomputed)	bg/txt/ast2016_007.txt	confirmed	
+Болгарія	raw bg_uhr_legume (Uhr 2016)	ae (kg/kg)	5.1	5.12 recomputed	arithmetic	bg/txt/ast2016_007.txt	computed	
+Болгарія	raw bg_gerdzhikova_legume (Gerdzhikova 2017)	y0 (N0, wintering peas)	2.8328	2832.8 kg/ha (mean 2009-11)	Табл. 1 text / Table, p. 50	bg/txt/ast_2017_009.txt	confirmed	
+Болгарія	raw bg_gerdzhikova_legume (Gerdzhikova 2017)	yN (N120)	4.0698	4069.8 kg/ha (mean 2009-11)	Табл. 1 (predecessor wintering/spring peas, 120)	bg/txt/ast_2017_009.txt	confirmed	
+Болгарія	raw bg_gerdzhikova_legume (Gerdzhikova 2017)	ae (kg/kg)	10.3	10.31 recomputed	arithmetic (4.0698-2.8328)/120	bg/txt/ast_2017_009.txt	computed	
+Болгарія	raw bg_panayotova2018 (economic, durum)	y0 (N0)	3.767	3.77 t/ha (text: without fertilization)	text p. 48-49, durum2018	bg/txt/durum2018.txt	confirmed	rounding 3.767 -> 3.77
+Болгарія	raw bg_panayotova2018 (economic, durum)	yN (N120, mean)	4.8	4.80 (mean of 7 N120 variety values)	Table (N120 rows), recomputed	bg/txt/durum2018.txt	confirmed	
+Болгарія	raw bg_panayotova2018 (economic, durum)	ae (kg/kg)	8.6	8.61 recomputed	arithmetic	bg/txt/durum2018.txt	computed	
+Болгарія	raw bg_panayotova2015 (durum varieties)	y0 (N0, mean Progress/Vazhod)	3.347	(3317+3377)/2 = 3347 kg/ha	Table 1 (N0 rows)	bg/txt/durum2015.txt	confirmed	mean of two varieties
+Болгарія	raw bg_panayotova2015 (durum varieties)	yN (N120, mean)	4.7365	(4735+4738)/2 = 4736.5 kg/ha	Table 1 (N120 rows)	bg/txt/durum2015.txt	confirmed	mean of two varieties
+Болгарія	raw bg_panayotova2015 (durum varieties)	ae (kg/kg)	11.6	11.58 recomputed	arithmetic	bg/txt/durum2015.txt	computed	
+Болгарія	raw bg_yordanova_wheat (agr2024131)	y0 (control N0)	1.56	1560 kg/ha (Control, N0)	Table (VIII crops rotation)	bg/txt/agr2024131.txt	confirmed	
+Болгарія	raw bg_yordanova_wheat (agr2024131)	yN (N120/N80)	4.54	4540 kg/ha (N500P300K200, N120/N80)	Table (VIII crops rotation)	bg/txt/agr2024131.txt	confirmed	value found in a different treatment row; dose label check not verified
+Болгарія	raw bg_yordanova_wheat (agr2024131)	ae (kg/kg)	24.8	24.83 recomputed	arithmetic	bg/txt/agr2024131.txt	computed	
+Болгарія	raw bg_koteva_wheat	y0 (T0)	1.94	not found	Koteva 2013 yield tables	bg/txt/koteva2013.txt	computed	1.94 = (0.89 + 2.18 + 1.22 + 3.47)/4; входи в Табл. 3 (kg/da 89, 218, 122, 347 за 2003, 2010, 2007, 2008); середнє обчислили ми
+Болгарія	raw bg_koteva_wheat	yN (T2)	4.38	not found	Koteva 2013 yield tables	bg/txt/koteva2013.txt	computed	4.38 = (2.34 + 4.70 + 2.95 + 7.53)/4; входи в Табл. 3 (kg/da 234, 470, 295, 753); середнє обчислили ми
+Болгарія	raw bg_koteva_wheat	ae (kg/kg)	17.4	17.43 recomputed	arithmetic	bg/txt/koteva2013.txt	computed	AE = (4.38 − 1.94)·1000/140 = 17.4; входи підтверджено в Табл. 3
+Болгарія	raw bg_naskova_rapeseed	y0 (control)	2.113	2.113	text / tables	bg/txt/bjssae_rape.txt	confirmed	2.113 = 211.30 kg/da (Табл. 4, с. 96, файл bg/txt/novo571.txt; раніше шукали у файлі bjssae_rape.txt, який не є цією статтею)
+Болгарія	raw bg_naskova_rapeseed	yN (N150)	3.157	not found	text / tables	bg/txt/bjssae_rape.txt	computed	3.157 = (3.693 + 2.620)/2; входи 369.30 і 262.00 kg/da в Табл. 4 (novo571.txt); середнє по двох формах N обчислили ми
+Болгарія	raw bg_naskova_rapeseed	ae (kg/kg)	7.0	6.96 recomputed	arithmetic	bg/txt/bjssae_rape.txt	computed	AE = (3.157 − 2.113)·1000/150 = 7.0; входи підтверджено в Табл. 4
+Болгарія	raw bg_cpcb_wheat (archival data)	y0 (1963-70 average)	3.845	3.824 (Table 2: 382.4 kg/da, Calcareous Chernozem)	Table 2, p. 79	bg/txt/cpcb1076.txt	computed	3.845 = середнє 8 комірок (4 станції × 2 періоди, K0, N60P50: 3.67, 3.28, 3.51, 5.28, 2.99, 4.27, 3.69, 4.07); 3.824 з Табл. 2 (382.4 kg/da) є однією коміркою (Calcareous Chernozem, 1963-70), не цим середнім; різниця не є помилкою
+Болгарія	raw bg_cpcb_wheat (archival data)	yN (N60 variant, 1971-75 or mixed)	3.748	not found	Table 3 (1971-75) checked by average only	bg/txt/cpcb1076.txt	computed	3.748 = середнє 8 комірок N120P100 (3.74, 3.35, 3.26, 5.13, 3.01, 3.94, 3.50, 4.05); значення комірок є в Табл. 1, 6, 9, 10 (kg/da); середнє обчислили ми
+Болгарія	raw bg_cpcb_wheat (archival data)	ae (kg/kg)	-1.6	-1.62 recomputed	arithmetic	bg/txt/cpcb1076.txt	computed	
+Болгарія	raw bg_uhr_cereal (Uhr 2016)	y0 (N0 cereal)	1.703	1.703 (mean of 6 varieties)	Table 1 (recomputed)	bg/txt/ast2016_007.txt	confirmed	
+Болгарія	raw bg_uhr_cereal (Uhr 2016)	yN (N0.12 cereal)	4.295	4.295 (mean of 6 varieties)	Table 1 (recomputed)	bg/txt/ast2016_007.txt	confirmed	data N120 vs source 0.12 t/ha = 120 kg/ha
+Болгарія	raw bg_uhr_cereal (Uhr 2016)	ae (kg/kg)	21.6	21.6 recomputed	arithmetic	bg/txt/ast2016_007.txt	computed	
+Франція	raw fr row 40 (Elaboration rendement blé)	y0 / yN / ae	blank	-	-	fr/ (text in fr/p2 or fr/*, row has no numeric value)	no_value_in_data	
+Франція	raw fr row 7 (Late foliar diseases)	y0 / yN / ae	blank	-	-	fr/ (row has no numeric value)	no_value_in_data	
+Франція	raw fr row 1 (Habbib 2017 tillage)	y0 (N0, 2015 mean)	2.71	2708 kg/ha (mean of 4 tillage N0, 2015)	Table 1, 2015 column, recomputed	fr/agr2017.txt	confirmed	mean recomputed
+Франція	raw fr row 1 (Habbib 2017 tillage)	yN (N2 215, 2015 mean)	10.9	10903 kg/ha (mean of 4 tillage N2, 2015)	Table 1, 2015 column, recomputed	fr/agr2017.txt	confirmed	
+Франція	raw fr row 1 (Habbib 2017 tillage)	ae (kg/kg)	38.1	38.1 recomputed (10.9-2.71)/215	arithmetic	fr/agr2017.txt	computed	
+Франція	raw fr row 17 (Houles 2004 STICS)	yN (nhi 320)	8.6	8.6 Mg/ha (Table IV exp. 14, C1)	Table IV	fr/p2/houles04.txt	confirmed	exp. number mapping by value; N rate not verified
+Франція	raw fr row 15 (STICS)	yN (nhi 200)	5.4	5.4 Mg/ha (Table IV exp. 6, C1)	Table IV	fr/p2/houles04.txt	confirmed	mapping by value; N rate not verified
+Франція	raw fr row 14 (STICS)	yN (nhi 220)	6.4	6.4 Mg/ha (Table IV exp. 5, C1)	Table IV	fr/p2/houles04.txt	confirmed	mapping by value; N rate not verified
+Франція	raw fr row 8 (Genetic control winter oilseed)	y0 / yN / ae	blank	-	-	fr/ (row has no numeric value)	no_value_in_data	
+Франція	raw fr row 6 (Intensity and duration N deficiency)	y0 / yN / ae	blank	-	-	fr/ (row has no numeric value)	no_value_in_data	
+Франція	raw fr row 34 (Azodyn)	y0 / yN / ae	blank	-	-	fr/ (row has no numeric value)	no_value_in_data	
+Франція	raw fr row 5 (Models of yield, protein, residual N)	y0 / yN / ae	blank	-	-	fr/ (row has no numeric value)	no_value_in_data	

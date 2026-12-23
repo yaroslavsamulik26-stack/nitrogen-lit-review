@@ -21,7 +21,7 @@ winter wheat nitrogen fertilizer France yield grain protein; critical nitrogen d
 - Kherif 2021 (Agronomy 11:1225): Алжир, не Франція.
 - Bouchet 2014/2016 і Bancal 2008: взято лише як рядки по реферату (2 рівні N без чисел).
 - Salo 2015 (JAgSci): Фінляндія (STICS у моделях), не Франція.
-- Justes 1994 (Ann. Bot.): за пошуком в OpenAlex не знайдено (не підтверджено, не використано).
+- Justes 1994 (Ann. Bot.): у першому проході OpenAlex не знайшов; потім рядок із DOI 10.1006/anbo.1994.1133 додано з рефератом (HAL hal-02710650 без файлу). Після аудиту DOI підтверджено через Crossref; статус abstract (використано лише реферат) однаковий у журналі, xlsx і review.md.
 
 ## Кандидати, не витягнуті (немає доступу до повного тексту)
 - Debaeke et al. 2012, FCR, sunflower critical N dilution curve: 10.1016/j.fcr.2012.07.024
@@ -109,3 +109,10 @@ winter wheat nitrogen fertilizer France yield grain protein; critical nitrogen d
 - Durum: немає дозо-відгукових чисел (лише Samson 2016 тези та дисертація). Ячмінь: Beillouin містить лише 2 рівні N; Le Bail & Meynard - польова мережа.
 - Arvalis Perspectives Agricoles: відкритих зведень доза-урожай не знайдено.
 - Точки Bouchard 2022: тільки 2 дози на trial (повні криві в Рис. 5-6 дисертації не оцифровано).
+
+## Після аудиту (2026-12-23)
+- Bouchard 2022 (tel-04051502): PDF дисертації завантажено (HAL, пряме посилання на файл із HAL API; сторінка `/document` за перевіркою від ботів), 7.5 МБ, текст у `/home/user/n-review/work/fr/bouchard2022_tel-04051502.txt`. Звірено 2 точки: N0 3.28 т/га (2021) і N250 12.68 т/га (2019, R+40 = 40+110+40+60 за Табл. 2a). Контроль 2019: розд. I дає 79.4 ц/га (7.94), розд. III друкує 7.49 Мг/га (інверсія цифр); у points лишено 7.94.
+- Samson 2016 (hal-01606910): повний PDF (2 с.) отримано, чисел врожаю за дозами немає, статус abstract лишається.
+- Справжній доступ до кандидатів без витягу перевірено повторно: `access_table.tsv`, причини за категоріями.
+- Проксі: у першому проході проксі середовища відхиляв ряд хостів (hal.science, hal.inrae.fr, doi.org, zenodo.org, link.springer.com, www.sciencedirect.com, europepmc.org, ncbi, orgprints.org, ocl-journal.org, agronomy-journal.org, edpsciences.org). Після відкриття мережі цей список втратив чинність; файл `blocked_hosts.txt` прибрано, стан доступу веде `access_table.tsv`.
+- Habbib 2017 (La Woestyne 2015, N215: 11.56, 11.82, 11.06 т/га) і Bouchard 2022 (12.68 т/га) перевищують межу пшениці 11 т/га; межу повернено до 11 (як в українському огляді), ці 4 точки в криві не входять.
