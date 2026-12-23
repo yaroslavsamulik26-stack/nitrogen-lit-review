@@ -1,8 +1,12 @@
-work/pdf/
-work/txt/
-work/t.pdf
 __pycache__/
-work/bak/
+*.pyc
 *.bak*
-work/a1/
-soilgrids/raw/worldcover_cache/
+.DS_Store
+# Повні тексти статей і службові копії: відтворюються fetch_fulltext.py
+01_ukraine_review/work/pdf/
+01_ukraine_review/work/txt/
+01_ukraine_review/work/t.pdf
+01_ukraine_review/work/bak/
+01_ukraine_review/work/a1/
+# Кеш маски ріллі (відтворює worldcover_mask.py)
+03_soilgrids/raw/worldcover_cache/
