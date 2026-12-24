@@ -10,13 +10,15 @@
    попередника = медіана врожаю в контролі (N = 0) дослідів цієї групи.
    Nmax = b1 / (2·b2) від b0 не залежить, тому однаковий для всіх попередників.
 """
-import glob, json, os, re, statistics, sys
+import glob, json, os, re, statistics, sys, textwrap
 from collections import defaultdict
 
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
+from matplotlib.ticker import FuncFormatter
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
 from openpyxl.utils import get_column_letter
@@ -162,6 +164,136 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
+# --- графіки для читача-нефахівця -------------------------------------------------------------
+TXT, TXT2, GRID2, DOT, UA_GRAY = "#191919", "#666666", "#e6e6e6", "#bdbdbd", "#555555"
+CROP_UA = {"пшениця озима": "озима пшениця", "пшениця яра": "яра пшениця", "ячмінь озимий": "озимий ячмінь",
+           "ячмінь ярий": "ярий ячмінь", "ріпак озимий": "озимий ріпак", "ріпак ярий": "ярий ріпак"}
+
+
+def dec(v, d=1):
+    return f"{v:.{d}f}".replace(".", ",").replace("-", "−")
+
+
+def signed(v):
+    return ("+" if v >= 0.05 else "") + dec(0.0 if abs(v) < 0.05 else v)
+
+
+def plural(n, one, few, many):
+    if n % 10 == 1 and n % 100 != 11:
+        return f"{n} {one}"
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return f"{n} {few}"
+    return f"{n} {many}"
+
+
+def base_style(ax, grid="y"):
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color("#999999")
+    ax.tick_params(colors=TXT2, labelsize=8.5)
+    ax.grid(axis=grid, color=GRID2, lw=0.8)
+    ax.set_axisbelow(True)
+
+
+def typical_chart(path, head, subtitle, sub, b0, b1, c, nm, color, ci=None, caveats=()):
+    """Один «типовий дослід» на тлі всіх точок. head = «Країна, культура»; sub: {trial: {n, y}};
+    b0 = медіанний зсув; nm = Nmax (None, якщо максимуму в межах доз немає)."""
+    ns = np.concatenate([t["n"] for t in sub.values()])
+    ys = np.concatenate([t["y"] for t in sub.values()])
+    lo, top = float(ns.min()), float(ns.max())
+    f = lambda x: b0 + b1 * x + c * x ** 2
+    y0 = float(f(0))
+    xmax = max(top, nm or 0) * 1.08
+    end = nm or top
+    if nm:
+        ymx = float(f(nm))
+        if nm > top * 0.95:
+            take = f"врожай росте майже до найбільшої дози, максимум ≈{nm:.0f} кг N/га"
+        else:
+            tail = "далі майже не змінюється" if f(top) >= 0.95 * ymx else "далі знижується"
+            take = f"врожай росте до ≈{nm:.0f} кг N/га, {tail}"
+    elif f(top) - y0 < 0.05:
+        take = "прибавки врожаю від азоту не видно"
+    else:
+        take = f"максимуму не досягнуто до {top:.0f} кг N/га"
+
+    fig = plt.figure(figsize=(8, 5.8), dpi=200, facecolor="white")
+    take = re.sub(r"(\d+) кг( N/га)?", lambda m: m.group(0).replace(" ", "\xa0"), take)  # число не відривати від одиниць
+    title = textwrap.fill(f"{head}: {take}", 68)
+    ty = 0.975 - 0.047 * (title.count("\n") + 1)
+    fig.text(0.02, 0.975, title, fontsize=12.5, color=TXT, fontweight="bold", va="top", linespacing=1.25)
+    fig.text(0.02, ty - 0.006, subtitle[:1].upper() + subtitle[1:], fontsize=9, color=TXT2, va="top")
+
+    notes = ["Точки: окремі досліди. Лінія: квадратична крива для типового досліду; пунктир: поза випробуваними дозами."]
+    second = []
+    if ci and nm:
+        second.append(f"Інтервал Nmax 5–95 %: {ci[0]:.0f}–{ci[1]:.0f} кг.")
+    second.append("Вісь врожаю починається не з нуля.")
+    second += list(caveats)
+    notes.append(" ".join(second))
+    foot = "\n".join(textwrap.fill(t, 118) for t in notes)
+    fig.text(0.02, 0.018, foot, fontsize=7.8, color=TXT2, va="bottom", linespacing=1.35)
+    bottom = 0.018 + 0.027 * (foot.count("\n") + 1) + 0.085
+    ax = fig.add_axes([0.085, bottom, 0.89, ty - 0.06 - bottom])
+    base_style(ax)
+
+    rng = max(float(ys.max() - min(ys.min(), y0)), 0.5)
+    ymin = max(0.0, min(float(ys.min()), y0) - 0.14 * rng)
+    ymax = max(float(ys.max()), float(f(end))) + 0.27 * rng
+    ax.set_xlim(-0.025 * xmax, xmax)
+    ax.set_ylim(ymin, ymax)
+    ax.plot(ns, ys, "o", ms=3.2, color=DOT, alpha=0.6, mec="none", zorder=2)
+
+    halo = [pe.withStroke(linewidth=3.5, foreground="white")]
+    box = dict(boxstyle="round,pad=0.35", fc="white", ec="none", alpha=0.92)
+    frac = lambda x: (x + 0.025 * xmax) / (1.025 * xmax)
+
+    if nm:
+        half = float(np.sqrt(0.02 * f(nm) / -c))
+        p1, p2 = max(0.0, nm - half), nm + half
+        ax.axvspan(p1, min(p2, xmax), color=color, alpha=0.12, lw=0, zorder=1)
+        mid = (p1 + min(p2, xmax)) / 2
+        ax.text(min(max(frac(mid), 0.2), 0.8), 0.025, f"≥98 % максимуму: {p1:.0f}–{p2:.0f} кг", transform=ax.transAxes,
+                ha="center", va="bottom", fontsize=8.5, color=TXT, bbox=box, zorder=6)
+
+    xs = np.linspace(lo, top, 300)
+    ax.plot(xs, f(xs), color=color, lw=2.5, solid_capstyle="round", zorder=4, path_effects=halo)
+    if lo > 0:
+        x0 = np.linspace(0, lo, 50)
+        ax.plot(x0, f(x0), color=color, lw=1.8, ls=":", zorder=4)
+    if xmax > top:
+        x1 = np.linspace(top, xmax * 0.99, 50)
+        ax.plot(x1, f(x1), color=color, lw=1.8, ls=":", zorder=4)
+
+    lead = dict(arrowstyle="-", color="#888888", lw=0.8, shrinkA=0, shrinkB=5)
+    ax.plot(0, y0, "o", ms=7, color=color, mec="white", mew=1.2, zorder=5)
+    zero = f"без азоту\n≈{dec(y0)} т/га" + ("\n(розрахунок)" if lo > 0 else "")
+    ax.annotate(zero, (0, y0), xytext=(0.015, 0.975), textcoords="axes fraction", ha="left", va="top",
+                fontsize=9, color=TXT, bbox=box, arrowprops=lead, zorder=6)
+
+    yend = float(f(end))
+    ax.plot(end, yend, "o", ms=8 if nm else 7, color=color if nm else "white", mec="white" if nm else color,
+            mew=1.5 if nm else 2, zorder=5)
+    if nm:
+        lab = f"максимум ≈{nm:.0f} кг N/га, {dec(yend)} т/га\nприбавка до «без азоту»: {signed(yend - y0)} т/га"
+    else:
+        lab = (f"максимуму не досягнуто до {top:.0f} кг\n"
+               f"при {top:.0f} кг: {dec(yend)} т/га, прибавка {signed(yend - y0)} т/га")
+    fx = frac(end)
+    if fx > 0.6:
+        tx, ha = min(fx + 0.04, 0.995), "right"
+    else:
+        tx, ha = max(fx, 0.24), "left"
+    ax.annotate(lab, (end, yend), xytext=(tx, 0.975), textcoords="axes fraction", ha=ha, va="top",
+                fontsize=9, color=TXT, bbox=box, arrowprops=lead, zorder=6)
+    ax.set_xlabel("Доза азоту, кг д.р./га", color=TXT2, fontsize=9.5)
+    ax.set_ylabel("Врожай, т/га", color=TXT2, fontsize=9.5)
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+
+
 def safe(s):
     return re.sub(r"[^\w]+", "_", s, flags=re.U).strip("_")[:80]
 
@@ -224,7 +356,7 @@ def main():
             continue
         shape[tid] = {"n": n, "y": y, "pk_cut": m.get("pk_background") == "змінюється"}
         cells[(m["crop"], m["zone_b"], m["water"])].append(tid)
-    pooled = []
+    pooled, curves = [], []
     for (crop, zone, water), ids in sorted(cells.items()):
         sub = {i: shape[i] for i in ids}
         doses = {float(v) for i in ids for v in sub[i]["n"]}
@@ -260,8 +392,11 @@ def main():
                                "Див. аркуш «Попередник у межах джерела». " + base["Примітка"]).strip()
         base["Дослідження"] = "; ".join(sorted(ids))
         pooled.append((base, sub, b1, c, b0g, nm, why))
-        plot_pooled(crop, zone, water, sub, meta, b1, c, b0g, nm if ok else None, why, off)
+        plot_pooled(crop, zone, water, sub, meta, b1, c, nm if ok else None, off)
+        curves.append({"crop": crop, "zone": zone, "water": water, "b0": statistics.median(off.values()), "b1": b1, "c": c,
+                       "nm": nm if ok else None, "lo": min(t["n"].min() for t in sub.values()), "top": nmax_dose})
 
+    plot_overviews(curves)
     for crop in sorted({meta[t]["crop"] for t in trials}):
         plot_trials(crop, [t for t in trials if meta[t]["crop"] == crop and len(trials[t]["n"]) >= 3], trials, trial_rows)
 
@@ -296,54 +431,87 @@ def precursor_within_source(trials, meta):
     return out
 
 
-def plot_pooled(crop, zone, water, sub, meta, b1, c, b0g, nm, why, off):
-    fig, ax = plt.subplots(figsize=(7, 4.4), dpi=150)
-    style(ax)
-    nmax_dose = max(t["n"].max() for t in sub.values())
-    xs = np.linspace(0, nmax_dose, 200)
-    for tid, t in sub.items():
-        g = meta[tid]["group"]
-        ax.plot(t["n"], t["y"], "o", ms=4, color=COLOR[g], alpha=0.35, mec="white", mew=0.6)
-    ends = []
-    lines = {g: b0g[g] for g in GROUPS if g in b0g}
-    with_ctrl = sum(0 in t["n"] for t in sub.values())
-    if with_ctrl * 2 < len(sub):  # контроль N0 має менше половини дослідів: додаємо криву середнього досліду
-        lines["середній дослід (медіана зсувів)"] = statistics.median(off.values())
-    for g, b0 in lines.items():
-        ys = b0 + b1 * xs + c * xs ** 2
-        lo = min(t["n"].min() for t in sub.values())
-        col = COLOR.get(g, INK2)
-        ax.plot(xs[xs >= lo], ys[xs >= lo], color=col, lw=2, ls="--" if g.startswith("серед") else "-")
-        if lo > 0:  # нижче найменшої дози даних немає
-            ax.plot(xs[xs <= lo], ys[xs <= lo], color=col, lw=1.2, ls=":")
-        ends.append((ys[-1], g))
-    ends.sort()
-    last = -1e9
-    for y, g in ends:  # підписи на кінцях ліній без накладання
-        yy = max(y, last + (ax.get_ylim()[1] - ax.get_ylim()[0]) * 0.06)
-        ax.text(nmax_dose * 1.01, yy, g if g.startswith("серед") else f"після: {g}", color=INK, fontsize=8, va="center")
-        last = yy
-    from matplotlib.lines import Line2D
-    present = [g for g in GROUPS if any(meta[t]["group"] == g for t in sub)]
-    ax.legend([Line2D([], [], ls="", marker="o", ms=5, color=COLOR[g], alpha=0.6) for g in present],
-              [f"попередник: {g}" for g in present], loc="lower right", fontsize=7, frameon=False)
-    if nm:
-        ax.axvline(nm, color=INK2, lw=1, ls="--")
-        ax.text(nm, ax.get_ylim()[1], f" Nmax ≈ {nm:.0f} кг/га", color=INK, fontsize=8, va="top")
-    ax.set_xlabel("Доза N, кг д.р./га", color=INK2, fontsize=9)
-    ax.set_ylabel("Врожай, т/га", color=INK2, fontsize=9)
-    title = f"{crop}: {zone}, {water}"
-    sub_t = f"{len(sub)} дослідів; " + ("лінії: спільна форма, b0 = медіана контролю за попередником" if b0g else "контролю N0 немає: пунктир = середній дослід")
-    if b0g and with_ctrl * 2 < len(sub):
-        sub_t += f"\nконтроль N0 лише в {with_ctrl} з {len(sub)}: пунктир = середній дослід"
-    if why:
-        sub_t += f"\n{why}"
-    ax.text(0, 1.02, sub_t, transform=ax.transAxes, fontsize=7.5, color=INK2, va="bottom")
-    ax.set_title(title, loc="left", color=INK, fontsize=11, pad=12 + 11 * (sub_t.count("\n") + 1))
-    ax.set_xlim(0, nmax_dose * 1.35)
-    fig.tight_layout()
-    fig.savefig(os.path.join(PNG, f"zv_{safe(crop)}_{safe(zone)}_{safe(water)}.png"))
-    plt.close(fig)
+def plot_pooled(crop, zone, water, sub, meta, b1, c, nm, off):
+    b0 = statistics.median(off.values())
+    n = len(sub)
+    foreign = any(meta[t].get("country") not in ("Україна", None, "") for t in sub)
+    src = len({meta[t].get("source_key") for t in sub})
+    pts = sum(len(t["n"]) for t in sub.values())
+    subtitle = " · ".join(["зрошення" if water == "зрошення" else "без зрошення", plural(n, "дослід", "досліди", "дослідів"),
+                           plural(src, "джерело", "джерела", "джерел"), plural(pts, "точка", "точки", "точок")])
+    caveats = []
+    if foreign:
+        subtitle += " · Україна та зони-аналоги за кордоном"
+    top = max(t["n"].max() for t in sub.values())
+    if nm and nm > top * 0.95:
+        caveats.append("Максимум на межі доз: орієнтир.")
+    if n < 5:
+        caveats.append("Дослідів дуже мало: не узагальнювати.")
+    head = f"{zone}, {CROP_UA.get(crop, crop)}" + (" (зрошення)" if water == "зрошення" else "")
+    typical_chart(os.path.join(PNG, f"zv_{safe(crop)}_{safe(zone)}_{safe(water)}.png"), head, subtitle,
+                  sub, b0, b1, c, nm, UA_GRAY, caveats=caveats)
+
+
+ZCOL = {"Лісостеп": "#222222", "Степ": "#b0760a", "Полісся": "#7b5cb8", "н/д": "#999999"}
+OVERVIEWS = [["пшениця озима", "пшениця яра", "ячмінь озимий", "ячмінь ярий"],
+             ["кукурудза на зерно", "овес"], ["ріпак озимий", "ріпак ярий"], ["соняшник", "соя"]]
+# ручне місце підпису (доза, врожай, вирівнювання), де автоматичне накладається на сусідню криву
+LABEL_AT = {("кукурудза на зерно", "Лісостеп", "богара"): (150, 11.55, "right"),
+            ("кукурудза на зерно", "Степ", "богара"): (318, 11.0, "left"),
+            ("кукурудза на зерно", "Степ", "зрошення"): (205, 10.55, "left")}
+
+
+def plot_overviews(curves):
+    """overview_1..4.png: типові криві по культурах, лінія на зону."""
+    for num, crops in enumerate(OVERVIEWS, 1):
+        rows = (len(crops) + 1) // 2
+        height = 0.9 + 3.3 * rows + 0.55
+        fig, axes = plt.subplots(rows, 2, figsize=(8, height), dpi=200, squeeze=False, facecolor="white")
+        for ax, crop in zip(axes.flat, crops):
+            base_style(ax)
+            ends = []
+            items = [v for v in curves if v["crop"] == crop]
+            xmax = max((v["top"] for v in items), default=100)
+            for v in items:
+                col, ls = ZCOL.get(v["zone"], "#999999"), "-" if v["water"] == "богара" else "--"
+                f = lambda x, v=v: v["b0"] + v["b1"] * x + v["c"] * x ** 2
+                xs = np.linspace(v["lo"], v["top"], 200)
+                ax.plot(xs, f(xs), color=col, lw=2.2, ls=ls)
+                if v["lo"] > 0:
+                    x0 = np.linspace(0, v["lo"], 40)
+                    ax.plot(x0, f(x0), color=col, lw=1.4, ls=":")
+                if v["nm"] and v["nm"] <= v["top"]:
+                    ax.plot(v["nm"], f(v["nm"]), "o", ms=7, color=col, mec="white", mew=1.2)
+                name = v["zone"] + (", зрош." if v["water"] != "богара" else "")
+                ends.append([float(f(v["top"])), v["top"], name, col, LABEL_AT.get((crop, v["zone"], v["water"]))])
+            ax.set_xlim(0, xmax * 1.55)
+            ax.margins(y=0.12)
+            y1, y2 = ax.get_ylim()
+            gap = (y2 - y1) * 0.085
+            ends.sort()
+            last = -1e9
+            for y, x, name, col, at in ends:  # підписи на кінцях ліній без накладання
+                if at:
+                    lx, ly, ha = at
+                else:
+                    lx, ly, ha = x + xmax * 0.06, max(y, last + gap), "left"
+                    last = ly
+                ax.annotate(name, (x, y), xytext=(lx, ly), textcoords="data", va="center", ha=ha, fontsize=8.5,
+                            color=TXT, arrowprops=dict(arrowstyle="-", color=col, lw=0.8, shrinkA=0, shrinkB=2))
+            ax.set_ylim(y1, max(y2, last + gap / 2))
+            ax.set_title(CROP_UA.get(crop, crop).capitalize(), loc="left", fontsize=11, color=TXT, fontweight="bold")
+            ax.set_xlabel("Доза азоту, кг д.р./га", color=TXT2, fontsize=8.5)
+            ax.set_ylabel("Врожай, т/га", color=TXT2, fontsize=8.5)
+        for ax in list(axes.flat)[len(crops):]:
+            ax.axis("off")
+        fig.text(0.02, 1 - 0.12 / height, "Типовий відгук урожаю на азот за зонами", fontsize=13, fontweight="bold", color=TXT, va="top")
+        fig.text(0.02, 1 - 0.45 / height, "Україна та зони-аналоги. Крапка: доза максимального врожаю; без крапки: максимуму не досягнуто.",
+                 fontsize=9, color=TXT2, va="top")
+        fig.text(0.02, 0.1 / height, "Суцільна лінія: без зрошення; штрихова: зрошення; дрібний пунктир: поза випробуваними дозами.\n"
+                 "Осі врожаю починаються не з нуля і різні для культур.", fontsize=8, color=TXT2, va="bottom")
+        fig.tight_layout(rect=(0, 0.55 / height, 1, 1 - 0.75 / height), h_pad=2.0, w_pad=1.5)
+        fig.savefig(os.path.join(HERE, f"overview_{num}.png"), facecolor="white")
+        plt.close(fig)
 
 
 def plot_trials(crop, ids, trials, rows):

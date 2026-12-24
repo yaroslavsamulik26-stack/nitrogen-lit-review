@@ -714,7 +714,8 @@ def ukraine():
         top = max(float(t["n"].max()) for t in sub.values())
         nm, why = fc.classify(0, b1, c, top)
         ok = nm is not None and (not why or why.startswith("!"))
-        out[k] = {"b1": float(b1), "b2": -float(c), "nmax": nm if ok else None, "top": top, "n_trials": len(sub),
+        b0 = med([float(t["y"].mean() - b1 * t["n"].mean() - c * (t["n"] ** 2).mean()) for t in sub.values()])  # лише для графіка
+        out[k] = {"b0": b0, "b1": float(b1), "b2": -float(c), "nmax": nm if ok else None, "top": top, "n_trials": len(sub),
                   "n3": sum(len(t["n"]) >= 3 for t in sub.values()), "n_src": len({meta[i].get("source_key") for i in sub}),
                   "n_pts": sum(len(t["n"]) for t in sub.values()), "note": why.lstrip("!"),
                   "ae_curve": 1000.0 * (b1 - (-float(c)) * ((nm if ok else None) or top))}
@@ -1031,80 +1032,135 @@ def compare_ukraine(pb, ua, min_trials=5):
 
 # --- графіки ----------------------------------------------------------------------------------
 CCOL = {"Румунія": "#257de0", "Франція": "#f47230", "Болгарія": "#00b894"}
-ZMARK = {"Лісостеп": "s", "Степ": "^", "Полісся": "o"}
 EN = {"Румунія": "RO", "Франція": "FR", "Болгарія": "BG"}
 
 
 def plot_pooled(country, crop, water, res, path):
-    fig, ax = plt.subplots(figsize=(7.2, 4.6), dpi=150)
-    fc.style(ax)
-    col, top, b1, c = CCOL[country], res["top"], res["b1"], res["c"]
-    al = 0.3 if res["n_trials"] <= 30 else 0.1  # багато дослідів: прозоріші, щоб лінії не зливалися
-    for tid, t in res["sub"].items():
-        ax.plot(t["n"], t["y"], "o", ms=3, color=col, alpha=al, mec="none")
-        xx = np.linspace(t["n"].min(), t["n"].max(), 30)
-        ax.plot(xx, res["off"][tid] + b1 * xx + c * xx ** 2, color=col, lw=0.5, alpha=al)
-    xs = np.linspace(0, top, 200)
-    b0 = med(list(res["off"].values()))
-    ax.plot(xs, b0 + b1 * xs + c * xs ** 2, color="#1f1f1f", lw=2.2)
+    subtitle = " · ".join(["зрошення" if water == "зрошення" else "без зрошення",
+                           fc.plural(res["n_trials"], "дослід", "досліди", "дослідів"),
+                           fc.plural(res["n_src"], "джерело", "джерела", "джерел"),
+                           fc.plural(res["n_pts"], "точка", "точки", "точок")])
+    caveats = []
     if res["nmax"]:
-        ax.axvline(res["nmax"], color=fc.INK2, lw=1, ls="--")
-        ax.text(res["nmax"], ax.get_ylim()[1], f' Nmax ≈ {res["nmax"]:.0f} кг/га', fontsize=8, va="top", color=fc.INK)
-    sub = (f'{res["n_trials"]} дослідів, {res["n_src"]} джерел, {res["n_pts"]} точок; тонкі лінії: окремі досліди зі спільною формою, '
-           f'товста лінія: медіанний зсув\n{res["status"]}'
-           + (f'; інтервал 5–95% (bootstrap): {res["ci"][0]:.0f}–{res["ci"][1]:.0f}' if (res["ci"] and res["nmax"]) else ""))
-    ax.text(0, 1.02, sub, transform=ax.transAxes, fontsize=7.5, color=fc.INK2, va="bottom")
-    ax.set_title(f"{country}, {crop}, {water}", loc="left", fontsize=11, color=fc.INK, pad=28)
-    ax.set_xlabel("Доза N, кг д.р./га", fontsize=9, color=fc.INK2)
-    ax.set_ylabel("Врожай, т/га", fontsize=9, color=fc.INK2)
-    ax.set_xlim(0, top * 1.05)
-    fig.tight_layout()
-    fig.savefig(path)
+        if res["status"] == "на межі доз":
+            caveats.append("Максимум на межі доз: орієнтир.")
+        elif res["below_major"] and res["flat"]:
+            caveats.append("Орієнтир: плато пласке, більшість дослідів закінчується нижче максимуму.")
+        elif res["below_major"]:
+            caveats.append("Орієнтир: більшість дослідів закінчується нижче максимуму.")
+        elif res["flat"]:
+            caveats.append("Орієнтир: плато пласке.")
+    head = f"{country}, {fc.CROP_UA.get(crop, crop)}" + (" (зрошення)" if water == "зрошення" else "")
+    fc.typical_chart(path, head, subtitle, res["sub"], med(list(res["off"].values())), res["b1"], res["c"], res["nmax"],
+                     CCOL[country], ci=res["ci"], caveats=caveats)
+
+
+def plot_nmax(pooled_a, ua, path, xlim=350):
+    """Діапазон і крапка: доза максимального врожаю по (культура, країна) та українські аналоги."""
+    items = []  # ("head", назва) або ("row", ...)
+    for crop in CROPS:
+        rows = []
+        for cn in CNAMES:
+            v = pooled_a.get((cn, crop, "богара"))
+            if v and v["n_trials"] >= 3:
+                rows.append(dict(name=cn, col=CCOL[cn], nm=v["nmax"], top=v["top"], pr=v["plateau98"], ci=v["ci"] if v["nmax"] else None, n=v["n_trials"]))
+        if not rows:
+            continue
+        for zone in ("Лісостеп", "Степ", "Полісся"):
+            u = ua.get((crop, zone, "богара"))
+            if u and u["n_trials"] >= 3:
+                pr = plateau_range(u["b0"], u["b1"], -u["b2"]) if u["nmax"] else None
+                rows.append(dict(name=f"Україна, {zone}", col=fc.UA_GRAY, nm=u["nmax"], top=u["top"], pr=pr, ci=None, n=u["n_trials"]))
+        items.append(("head", fc.CROP_UA.get(crop, crop).replace(" на зерно", "").capitalize(), 0.75))
+        items += [("row", r, 1.0) for r in rows]
+    total = sum(i[2] for i in items)
+    top_in, bot_in = 1.35, 1.25
+    height = total * 0.46 + top_in + bot_in
+    fig = plt.figure(figsize=(8, height), dpi=200, facecolor="white")
+    ax = fig.add_axes([0.21, bot_in / height, 0.63, total * 0.46 / height])
+    fc.base_style(ax, grid="x")
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(0, xlim)
+    ax.set_ylim(total, 0)
+    ax.set_yticks([])
+    ax.set_xticks(range(0, xlim + 1, 50))
+    tr = ax.get_yaxis_transform()
+    y = 0.0
+    for kind, r, h in items:
+        yc = y + h / 2
+        y += h
+        if kind == "head":
+            ax.text(-0.325, yc + 0.08, r, transform=tr, fontsize=10, fontweight="bold", color=fc.TXT, va="center", clip_on=False)
+            continue
+        yc += 0.1
+        col = r["col"]
+        ax.text(-0.025, yc, r["name"], transform=tr, ha="right", va="center", fontsize=9, color=fc.TXT)
+        ax.text(1.025, yc, fc.plural(r["n"], "дослід", "досліди", "дослідів"), transform=tr, ha="left", va="center", fontsize=8, color=fc.TXT2)
+        if r["pr"]:
+            a, b = r["pr"]
+            ax.plot([a, min(b, xlim)], [yc, yc], color=col, lw=10, alpha=0.22, solid_capstyle="butt", zorder=2)
+        if r["ci"]:
+            a, b = r["ci"]
+            ax.plot([a, min(b, xlim)], [yc, yc], color=col, lw=1.3, zorder=3)
+            ax.plot([a, a], [yc - 0.16, yc + 0.16], color=col, lw=1.3, zorder=3)
+            if b > xlim:
+                ax.plot(xlim - 3, yc, marker=">", ms=7, color=col, zorder=4, clip_on=False)
+                ax.text(xlim - 7, yc - 0.17, f"до {b:.0f}", ha="right", va="bottom", fontsize=8, color=fc.TXT2)
+            else:
+                ax.plot([b, b], [yc - 0.16, yc + 0.16], color=col, lw=1.3, zorder=3)
+        if r["nm"]:
+            ax.plot(r["nm"], yc, "o", ms=8, color=col, mec="white", mew=1.2, zorder=5)
+            ax.text(r["nm"], yc - 0.17, f"≈{r['nm']:.0f}", ha="center", va="bottom", fontsize=9, fontweight="bold", color=fc.TXT, zorder=6)
+        else:
+            t = r["top"]
+            ax.annotate("", xy=(t + 26, yc), xytext=(t, yc), arrowprops=dict(arrowstyle="-|>", color=col, lw=1.6, shrinkA=3, shrinkB=0), zorder=4)
+            ax.plot(t, yc, "o", ms=8, color="white", mec=col, mew=1.8, zorder=5)
+            ax.text(t, yc - 0.17, f">{t:.0f}, максимуму не досягнуто", ha="center", va="bottom", fontsize=8, color=fc.TXT, zorder=6)
+    ax.set_xlabel("Доза азоту, кг д.р./га", fontsize=9.5, color=fc.TXT2)
+    fig.text(0.02, 1 - 0.14 / height, "Скільки азоту потрібно для максимального врожаю", fontsize=14, fontweight="bold", color=fc.TXT, va="top")
+    fig.text(0.02, 1 - 0.48 / height, "Без зрошення. Квадратичні криві за опублікованими польовими дослідами.", fontsize=9, color=fc.TXT2, va="top")
+    gray = "#777777"
+    h = [Line2D([], [], ls="", marker="o", ms=7, color=gray, label="доза максимального врожаю"),
+         Line2D([], [], lw=9, color=gray, alpha=0.3, label="врожай ≥98 % максимуму"),
+         Line2D([], [], lw=1.3, color=gray, marker="|", ms=8, label="інтервал 5–95 % для дози максимуму"),
+         Line2D([], [], ls="", marker="o", ms=7, mfc="white", mec=gray, mew=1.6, label="максимуму не досягнуто (найбільша доза)")]
+    fig.legend(handles=h, fontsize=8.3, frameon=False, loc="upper left", bbox_to_anchor=(0.01, 1 - 0.72 / height), ncol=2, labelcolor=fc.TXT)
+    fig.text(0.02, 0.12 / height, "Це орієнтири за дослідами, а не норми внесення. Україна: лише українські досліди; для них інтервал 5–95 %\n"
+             "не розраховувався. Широка смуга означає, що в цьому діапазоні доз врожай майже однаковий.",
+             fontsize=8, color=fc.TXT2, va="bottom", linespacing=1.4)
+    fig.savefig(path, facecolor="white")
     plt.close(fig)
 
 
-def plot_overview(pooled_a, ua, path):
-    crops = [c for c in CROPS if any(k[1] == c and k[2] == "богара" and v["n_trials"] >= 3 for k, v in pooled_a.items())]
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 5.4), dpi=150)
-    for ax, key, ttl, yl in ((axes[0], "nmax", "Nmax зведеної квадратичної кривої", "Nmax, кг N/га"),
-                             (axes[1], "ae_curve", "Середня AE від 0 до N* (Nmax або найбільшої дози)", "AE, кг зерна/кг N")):
-        fc.style(ax)
-        for ci, crop in enumerate(crops):
-            for j, cn in enumerate(CNAMES):
-                v = pooled_a.get((cn, crop, "богара"))
-                if not v or v["n_trials"] < 3:
-                    continue
-                x = ci + (j - 1) * 0.15 - 0.12
-                if key == "nmax":
-                    ax.annotate(f'n={v["n_trials"]}', (x, v["nmax"] or v["top"]), textcoords="offset points", xytext=(5, 4), fontsize=6, color=fc.INK2)
-                    if v["nmax"]:
-                        ax.plot(x, v["nmax"], "o", color=CCOL[cn], ms=8, mec="white")
-                        if v["ci"]:
-                            ax.plot([x, x], v["ci"], color=CCOL[cn], lw=1.2, alpha=0.7)
-                    else:
-                        ax.plot(x, v["top"], "o", mfc="white", mec=CCOL[cn], ms=8, mew=1.5)
-                else:
-                    ax.plot(x, v["ae_curve"], "o", color=CCOL[cn], ms=8, mec="white")
-                    ax.annotate(f'n={v["n_trials"]}', (x, v["ae_curve"]), textcoords="offset points", xytext=(5, 4), fontsize=6, color=fc.INK2)
-            for (ucrop, zone, water), u in ua.items():
-                if ucrop == crop and water == "богара" and zone in ZMARK:
-                    x = ci + 0.30 + (list(ZMARK).index(zone) - 1) * 0.1
-                    hollow = key == "nmax" and not u["nmax"]
-                    val = (u["nmax"] or u["top"]) if key == "nmax" else u["ae_curve"]
-                    ax.plot(x, val, ZMARK[zone], color="#6b6b6b", mfc="white" if hollow else "#6b6b6b", ms=7)
-                    ax.annotate(f'n={u["n_trials"]}', (x, val), textcoords="offset points", xytext=(5, 4), fontsize=6, color=fc.INK2)
-        ax.set_xticks(range(len(crops)))
-        ax.set_xticklabels([c.replace(" на зерно", "").replace(" ", "\n") for c in crops], fontsize=8)
-        ax.set_ylabel(yl, fontsize=9, color=fc.INK2)
-        ax.set_title(ttl, loc="left", fontsize=10, color=fc.INK)
-    h = [Line2D([], [], ls="", marker="o", color=CCOL[n], ms=7, label=n) for n in CNAMES]
-    h += [Line2D([], [], ls="", marker=m, color="#6b6b6b", ms=7, label=f"Україна: {z}") for z, m in ZMARK.items()]
-    h += [Line2D([], [], ls="", marker="o", mfc="white", mec="#555", ms=7, label="порожній: максимум за межами доз,\nпоказана найбільша доза")]
-    fig.legend(handles=h, fontsize=8, frameon=False, loc="lower center", ncol=4)
-    fig.suptitle("Румунія, Франція, Болгарія і Україна (богара; Україна лише з українських точок; n = дослідів)", x=0.01, ha="left",
-                 fontsize=11, color=fc.INK)
-    fig.tight_layout(rect=(0, 0.1, 1, 0.97))
-    fig.savefig(path)
+def plot_ae(cmp_rows, path):
+    """Парні смуги: AE країни та українського аналога на спільному діапазоні доз."""
+    total = len(cmp_rows) * 1.0
+    unit, top_in, bot_in = 0.72, 1.0, 1.15
+    height = total * unit + top_in + bot_in
+    fig = plt.figure(figsize=(8, height), dpi=200, facecolor="white")
+    ax = fig.add_axes([0.03, bot_in / height, 0.94, total * unit / height])
+    fc.base_style(ax, grid="x")
+    ax.spines["left"].set_visible(False)
+    vals = [v for r in cmp_rows for v in (r["AE наша, кг/кг"], r["AE Україна, кг/кг"])]
+    ax.set_xlim(min(0, min(vals) * 1.15), max(vals) * 1.14)
+    ax.set_ylim(total, 0)
+    ax.set_yticks([])
+    ax.axvline(0, color="#999999", lw=0.8)
+    for i, r in enumerate(cmp_rows):
+        label = (f"{r['Країна']}, {fc.CROP_UA.get(r['Культура'], r['Культура']).replace(' на зерно', '')} "
+                 f"(аналог: {r['Аналог зони']}), {r['Спільний діапазон N, кг/га']} кг N")
+        ax.text(0, i + 0.17, " " + label, fontsize=9, color=fc.TXT, va="center")
+        for yy, v, col, who in ((i + 0.43, r["AE наша, кг/кг"], CCOL[r["Країна"]], r["Країна"]),
+                                (i + 0.70, r["AE Україна, кг/кг"], fc.UA_GRAY, "Україна")):
+            ax.barh(yy, v, height=0.25, color=col, zorder=3)
+            ax.annotate(f"{fc.dec(v)}  {who}", (v, yy), xytext=(4 if v >= 0 else -4, 0), textcoords="offset points",
+                        ha="left" if v >= 0 else "right", va="center", fontsize=8.5, color=fc.TXT)
+    ax.set_xlabel("кг додаткового зерна на 1 кг азоту", fontsize=9.5, color=fc.TXT2)
+    fig.text(0.02, 1 - 0.14 / height, "Скільки зерна дає 1 кг азоту (кг/кг)", fontsize=14, fontweight="bold", color=fc.TXT, va="top")
+    fig.text(0.02, 1 - 0.46 / height, "Порівняння з Україною на однаковому діапазоні доз. Без зрошення.", fontsize=9.5, color=fc.TXT2, va="top")
+    fig.text(0.02, 0.12 / height, "AE (агрономічна ефективність): скільки додаткових кілограмів зерна в середньому дає кожен кілограм\n"
+             "внесеного азоту порівняно з варіантом без азоту.", fontsize=8, color=fc.TXT2, va="bottom", linespacing=1.4)
+    fig.savefig(path, facecolor="white")
     plt.close(fig)
 
 
@@ -1861,7 +1917,7 @@ def write_review(S):
     else:
         P("Жодна пара не має максимуму в межах доз в обох наборах, тому порівнюється лише AE на спільному діапазоні.")
     P("")
-    P("Загальна картина по Nmax і AE: `png/overview_ro_fr_bg_vs_ua.png`.")
+    P("Загальна картина: доза максимального врожаю в `png/nmax_comparison.png`, AE проти України в `png/ae_comparison.png`.")
     P("")
 
     # --- прогалини
@@ -1996,7 +2052,8 @@ def main():
             fn = f"{EN[cn]}_{fc.safe(crop)}_{fc.safe(water)}.png"
             plot_pooled(cn, crop, water, v, PNG / fn)
             S["plots"].append((cn, crop, water, fn))
-    plot_overview(pooled_a, ua, PNG / "overview_ro_fr_bg_vs_ua.png")
+    plot_nmax(pooled_a, ua, PNG / "nmax_comparison.png")
+    plot_ae(S["cmp"], PNG / "ae_comparison.png")
     with open(HERE / "recode_factors.tsv", "w", encoding="utf-8") as f:
         f.write("rid\tcountry\tstudy\tcrop\tfactor\told\tnew\treason\n")
         for c in recode:
